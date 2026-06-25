@@ -1,0 +1,58 @@
+sources:
+  - name: "Go context package"
+    url: "https://pkg.go.dev/context"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Do not store Contexts inside a struct type; pass a Context explicitly to each function that needs it"
+      - "The Context should be the first parameter, typically named ctx"
+      - "Do not pass a nil Context, even if a function permits it; pass context.TODO if unsure"
+      - "Background — non-nil empty Context, never canceled, no values, no deadline; used by main/init/tests and top-level requests"
+      - "TODO — use when it's unclear which Context to use or it is not yet available"
+      - "WithCancel/WithTimeout/WithDeadline return a CancelFunc; failing to call it leaks the child and its children until the parent is canceled"
+      - "WithCancelCause (1.20) returns a CancelCauseFunc taking an error cause; Cause returns the non-nil error explaining why a context was canceled"
+      - "WithDeadlineCause / WithTimeoutCause set a cause when a deadline or timer expires"
+      - "WithoutCancel returns a copy not canceled when the parent is canceled; AfterFunc calls f in its own goroutine after ctx is canceled, returns a stop func"
+      - "Use context Values only for request-scoped data that transits processes and APIs, not for passing optional parameters to functions"
+      - "Keys: must be comparable and not a built-in type; packages should define keys as an unexported type to avoid collisions"
+      - "Canceled — Err when canceled for a reason other than deadline; DeadlineExceeded — Err when canceled due to its deadline passing"
+
+  - name: "Go Concurrency Patterns: Context"
+    url: "https://go.dev/blog/context"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Pass a Context parameter as the first argument to every function on the call path between incoming and outgoing requests"
+      - "Done returns a channel that acts as a cancellation signal; when closed, functions should abandon their work and return"
+      - "A Context is safe for simultaneous use by multiple goroutines; pass one Context to any number of goroutines and cancel it to signal all of them"
+      - "Value allows a Context to carry request-scoped data, safe for simultaneous use by multiple goroutines"
+
+  - name: "Contexts and structs"
+    url: "https://go.dev/blog/context-and-structs"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Contexts should not be stored inside a struct type, but instead passed to each function that needs it"
+      - "Storing the context in a struct obscures lifetime to callers or intermingles two scopes in unpredictable ways"
+      - "Prevents callers from specifying a deadline, requesting cancellation, and attaching metadata on a per-call basis"
+      - "A production server whose requests lack a context could backlog and exhaust its resources (like memory)"
+      - "Exception: when retrofitting for backwards compatibility, but first consider duplicating your functions"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions#contexts"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Do not add a context member to a struct type; add a context parameter to each method that needs it"
+      - "context.Context is always the first parameter when passed to a function or method"
+      - "Contexts carry security credentials, tracing information, deadlines, and cancellation across API and process boundaries"
+      - "context.Background() primarily in entrypoint functions (main/init), not in library code mid-callchain"
+
+  - name: "Go 1.21 Release Notes"
+    url: "https://go.dev/doc/go1.21"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "WithoutCancel returns a copy of a context that is not canceled when the original context is canceled"
+      - "WithDeadlineCause and WithTimeoutCause set a context cancellation cause when a deadline or timer expires; retrieved with Cause"
+      - "AfterFunc registers a function to run after a context has been cancelled"
