@@ -1,0 +1,75 @@
+sources:
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments#interfaces"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Interfaces — Go interfaces generally belong in the package that uses values of the interface type, not the package that implements those values"
+      - "Interfaces — the implementing package should return concrete types so new methods can be added without refactoring"
+      - "Interfaces — do not define interfaces on the implementor side of an API 'for mocking'"
+      - "Interfaces — do not define interfaces before they are used"
+      - "Interfaces — instead return a concrete type and let the consumer mock the producer implementation"
+
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go#interfaces"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Interfaces — interfaces specify behavior; if something can do this, it can be used here; one or two method interfaces are common"
+      - "Interface names — one-method interfaces are named by the method name plus an -er suffix (Reader, Writer, Formatter, CloseNotifier)"
+      - "Interface checks — the blank-identifier compliance check var _ json.Marshaler = (*RawMessage)(nil), verified at compile time"
+      - "Embedding — io.ReadWriter formed by embedding Reader and Writer; a union of the embedded interfaces"
+      - "Pointers vs. Values — which receiver puts a method in the value's vs the pointer's method set"
+
+  - name: "Go FAQ — Why is my nil error value not equal to nil?"
+    url: "https://go.dev/doc/faq#nil_error"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Interfaces are implemented as two elements, a type T and a value V"
+      - "An interface value is nil only if the V and T are both unset; a nil *int stored in an interface gives (T=*int, V=nil), which is non-nil"
+      - "To return a proper nil error the function must return an explicit nil"
+      - "Functions that return errors should use the error type in their signature rather than a concrete type such as *MyError; os.Open returns error, not *os.PathError"
+
+  - name: "The Laws of Reflection (Rob Pike)"
+    url: "https://go.dev/blog/laws-of-reflection"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "A variable of interface type stores a pair: the concrete value and that value's type descriptor — the (value, type) representation that explains typed-nil"
+      - "The pair inside an interface always has the form (value, concrete type); interfaces do not hold interface values"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions#interfaces"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Interfaces — the consumer of the interface should define it, not the implementing package, including only the methods they actually use"
+      - "Interfaces — functions should take interfaces as arguments but return concrete types"
+      - "Interfaces — avoid creating interfaces until a real need exists"
+      - "Interfaces — do not export test double implementations of an interface solely for testing"
+
+  - name: "Uber Go Style Guide"
+    url: "https://github.com/uber-go/guide/blob/master/style.md"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Verify Interface Compliance — var _ http.Handler = (*Handler)(nil) fails to compile if *Handler stops matching; RHS is the zero value of the asserted type"
+      - "Receivers and Interfaces — value-receiver methods can be called on pointers and values; pointer-receiver methods only on pointers or addressable values; a value type does not satisfy an interface implemented with pointer receivers"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "The bigger the interface, the weaker the abstraction — keep interfaces small"
+      - "interface{} says nothing — avoid any/interface{} as a parameter type"
+
+  - name: "io package (standard library)"
+    url: "https://pkg.go.dev/io#Reader"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "io.Reader — the canonical one-method interface: Read(p []byte) (n int, err error)"
+      - "io.Writer — Write(p []byte) (n int, err error)"
+      - "io.ReadWriter — groups the basic Read and Write methods by embedding Reader and Writer"
