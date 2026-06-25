@@ -1,0 +1,68 @@
+sources:
+  - name: "Working with Errors in Go 1.13"
+    url: "https://go.dev/blog/go1.13-errors"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "The %w verb — fmt.Errorf returns an error with an Unwrap method; %w is otherwise identical to %v"
+      - "errors.Is / errors.As behave like sentinel comparison / type assertion, but consider the whole chain"
+      - "errors.Unwrap — usually prefer Is/As, which examine the entire chain"
+      - "Whether to wrap — wrap to expose to callers; do not wrap when it exposes implementation details (sql.ErrNoRows example)"
+      - "Wrapping an error makes that error part of your API; use %v when you don't want to commit"
+
+  - name: "Go errors package"
+    url: "https://pkg.go.dev/errors"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "errors.New — distinct value per call"
+      - "errors.Is — reports whether any error in err's tree matches target; target must be comparable"
+      - "errors.As — finds and sets the first matching error; panics if target is not a non-nil pointer to an error-implementing type or interface"
+      - "errors.AsType[E error] (go1.26) — type-safe generic version of As; returns the value"
+      - "errors.Join (go1.20) — wraps multiple errors, discards nils, implements Unwrap() []error, inspectable with Is/As"
+      - "errors.Unwrap — calls Unwrap() error; does not unwrap Join results"
+
+  - name: "Errors are values (Rob Pike)"
+    url: "https://go.dev/blog/errors-are-values"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Errors are values and the full power of the Go programming language is available for processing them"
+      - "Whatever you do, always check your errors!"
+      - "Use the language to simplify your error handling; error handling should not obscure the flow of control"
+
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Error Strings — not capitalized (unless proper noun/acronym), no trailing punctuation, printed following other context"
+      - "Handle Errors — do not discard errors using _ variables; handle, return, or panic"
+      - "Indent Error Flow — keep the normal path at minimal indentation; handle the error first and return"
+
+  - name: "Google Go Style Guide — Best Practices"
+    url: "https://google.github.io/styleguide/go/best-practices"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Error structure — give errors structure for programmatic interrogation instead of string matching"
+      - "Adding information to errors — %v drops structured information; %w provides Unwrap for programmatic inspection"
+      - "Placement of %w — prefer %w at the end of the error string; each wrap adds to the front of the chain"
+      - "Logging errors / handling once — if you return an error, don't also log it; let the caller handle it"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "errors.AsType — generic version of As; type-safe, faster, and in most cases easier to use"
+
+  - name: "Uber Go Style Guide"
+    url: "https://github.com/uber-go/guide/blob/master/style.md"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Error Types — fmt.Errorf if the caller need not match; custom error type if it does"
+      - "Error Wrapping — three options (return as-is / %w / %v); %w good default, %v to obfuscate; avoid 'failed to' chains"
+      - "Error Naming — Err/err prefix for sentinel globals, Error suffix for custom types; exported errors become public API"
+      - "Handle Errors Once — don't log-and-return; match/recover/return exactly one of"
