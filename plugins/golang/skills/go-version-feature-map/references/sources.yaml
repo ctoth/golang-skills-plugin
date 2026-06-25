@@ -1,0 +1,114 @@
+sources:
+  - name: "Go 1.21 Release Notes"
+    url: "https://go.dev/doc/go1.21"
+    type: release-notes
+    accessed: "2026-06-25"
+    sections_used:
+      - "Changes to the language — new built-ins min and max compute the smallest/largest of a fixed number of arguments; clear deletes all elements from a map or zeroes all elements of a slice"
+      - "New slices package — common operations on slices via generic functions"
+      - "New maps package — common operations on maps via generic functions"
+      - "New cmp package — Ordered constraint, Less and Compare"
+      - "New log/slog package — structured logging with levels, key-value attrs"
+      - "sync — OnceFunc, OnceValue, OnceValues capture a common use of Once to lazily initialize"
+      - "context — WithoutCancel, WithDeadlineCause, WithTimeoutCause, AfterFunc"
+      - "Tools — the go line is read as a strict minimum requirement; the new toolchain directive sets a suggested minimum toolchain; automatic toolchain selection"
+
+  - name: "Go 1.22 Release Notes"
+    url: "https://go.dev/doc/go1.22"
+    type: release-notes
+    accessed: "2026-06-25"
+    sections_used:
+      - "Changes to the language — each iteration of a for loop creates new variables (per-iteration loop scoping) to avoid accidental sharing bugs"
+      - "Changes to the language — for loops may now range over integers (for i := range n)"
+      - "New math/rand/v2 package — first v2 package in the standard library"
+      - "Enhanced ServeMux routing — method and wildcard patterns"
+
+  - name: "Go 1.23 Release Notes"
+    url: "https://go.dev/doc/go1.23"
+    type: release-notes
+    accessed: "2026-06-25"
+    sections_used:
+      - "Changes to the language — the range clause accepts iterator functions func(func() bool), func(func(K) bool), func(func(K,V) bool)"
+      - "Iterators — new iter package with the basic definitions for user-defined iterators"
+      - "slices iterator functions — All, Values, Backward, Collect, AppendSeq, Sorted, SortedFunc, Chunk"
+      - "maps iterator functions — All, Keys, Values, Insert, Collect"
+      - "Timer changes — unstopped Timers/Tickers become eligible for GC immediately; timer channels are now unbuffered (cap 0); enabled only when the go.mod go line is 1.23.0+"
+      - "New unique package — canonicalizing values via Make[T] returning Handle[T]"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: release-notes
+    accessed: "2026-06-25"
+    sections_used:
+      - "Changes to the language — full support for generic type aliases (a type alias may be parameterized)"
+      - "encoding/json — the omitzero struct tag option omits zero values, including zero time.Time, unlike omitempty; uses IsZero() bool if present"
+      - "Tools — tool directives in go.mod track executable dependencies, removing the tools.go blank-import workaround; go tool runs them; go get -tool"
+      - "testing.B.Loop — for b.Loop() replaces b.N loops; runs setup once per -count, keeps params/results alive"
+      - "New weak package — weak pointers; runtime.AddCleanup as a more flexible finalization mechanism than SetFinalizer; maphash.Comparable"
+      - "os.Root — filesystem operations confined within a specific directory; os.OpenRoot"
+      - "Runtime — new builtin map implementation based on Swiss Tables; ~2-3% CPU reduction"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: release-notes
+    accessed: "2026-06-25"
+    sections_used:
+      - "New testing/synctest package — Test runs in an isolated bubble with virtualized time; Wait; graduated from the 1.24 GOEXPERIMENT to general availability"
+      - "New experimental encoding/json/v2 package — enabled with GOEXPERIMENT=jsonv2; encoding/json/v2 and encoding/json/jsontext; decoding substantially faster"
+      - "sync — new WaitGroup.Go method for creating and counting goroutines"
+      - "Container-aware GOMAXPROCS — defaults consider cgroup CPU bandwidth limits on Linux and update periodically"
+      - "Vet — new waitgroup analyzer (misplaced WaitGroup.Add) and hostport analyzer (fmt.Sprintf host:port; suggests net.JoinHostPort)"
+      - "New experimental garbage collector (Green Tea) — GOEXPERIMENT=greenteagc; 10-40% GC overhead reduction expected"
+      - "Trace flight recorder — runtime/trace.FlightRecorder records into an in-memory ring buffer; WriteTo snapshots"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: release-notes
+    accessed: "2026-06-25"
+    sections_used:
+      - "Changes to the language — built-in new now allows its operand to be an expression, specifying the initial value (new(expr)); useful for optional pointer fields in serialization"
+      - "Changes to the language — the restriction that a generic type may not refer to itself in its type parameter list has been lifted (self-referential generic constraints)"
+      - "Tools — go fix revamped as the home of Go's modernizers; push-button update to latest idioms; //go:fix inline directives and source-level inliner"
+      - "Runtime — Green Tea garbage collector enabled by default; 10-40% GC overhead reduction"
+      - "errors — new AsType function, a type-safe generic version of As; returns (E, bool)"
+      - "log/slog — new NewMultiHandler creates a MultiHandler invoking all given handlers"
+
+  - name: "Go Modules Reference — go directive"
+    url: "https://go.dev/ref/mod"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "go directive — sets the minimum version of Go required to use the module; the compiler rejects use of language features introduced after the version specified by the go directive"
+      - "toolchain directive — declares a suggested toolchain; its version cannot be less than the go directive's"
+
+  - name: "Go Toolchains"
+    url: "https://go.dev/doc/toolchain"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The go line sets the language version the compiler enforces when compiling packages in that module; it declares the minimum required Go version"
+      - "The toolchain refuses to load a module declaring a minimum required Go version greater than the toolchain's own version"
+      - "The language version can be changed on a per-file basis with a build constraint implying a minimum version of at least go1.21"
+      - "The toolchain line declares a suggested toolchain; if omitted, an implicit toolchain goV is assumed"
+      - "GOTOOLCHAIN — default auto (= local+auto) enables automatic toolchain switching; local always runs the bundled toolchain"
+
+  - name: "errors.AsType (pkg.go.dev, go1.26.0)"
+    url: "https://pkg.go.dev/errors@go1.26.0"
+    type: api-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "func AsType[E error](err error) (E, bool) — finds the first error in err's tree matching type E; returns that value and true, else the zero value and false"
+
+  - name: "Verified locally (Go 1.26.0)"
+    url: "https://go.dev/doc/go1.26"
+    type: verification
+    accessed: "2026-06-25"
+    sections_used:
+      - "go version -> go1.26.0 windows/amd64"
+      - "module with `go 1.26`: min(3,5)==3, max(3,5)==5, clear zeroes a slice — all compile and pass"
+      - "for i := range n (range-over-int) iterates exactly n times"
+      - "iter.Seq[int] range-over-func consumed by for-range — compiles and sums correctly"
+      - "omitzero on a time.Time field drops a zero time: marshal yields {\"name\":\"boot\"}"
+      - "errors.AsType[*NotFoundError](wrapped) extracts the typed error from a %w-wrapped chain"
+      - "new(expr) — new(n * 1) yields a *int populated in one expression"
+      - "gofmt -l empty; go vet clean; go test 6/6 PASS"
