@@ -1,0 +1,80 @@
+sources:
+  - name: "Go Modules Reference"
+    url: "https://go.dev/ref/mod"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Modules, packages, and versions — a module is a collection of packages released, versioned, and distributed together"
+      - "go.mod files — a module is defined by a go.mod file in its root directory"
+      - "Minimal version selection (MVS) — the build list is the minimum versions that satisfy all requirements; no SAT solver"
+      - "Major version suffixes — v2+ module paths must have a /vN suffix; v2+ packages need new import paths (import compatibility rule)"
+      - "go directive — sets the minimum version of Go required; the compiler rejects language features introduced after that version"
+      - "toolchain directive — declares a suggested toolchain; its version cannot be less than the go directive's"
+      - "replace directive — replaces module contents; applies only in the main module and is ignored in other modules"
+      - "exclude directive — prevents a module version from being loaded; main module only"
+      - "retract directive — a version should not be depended upon; users will not auto-upgrade to it; must remain available"
+      - "tool directive (Go 1.24) — adds a package as a dependency and makes it runnable with go tool"
+      - "go install — builds and installs the named packages; executables go to GOBIN"
+      - "go get — updates module requirements in go.mod; since 1.16 go install is recommended for building/installing programs"
+      - "Vendoring — go mod vendor constructs a vendor directory of all packages needed to build/test the main module"
+      - "Workspaces — a collection of modules used as main modules; go.work; it is generally inadvisable to commit go.work to version control (overrides developer go.work, CI tests wrong versions)"
+
+  - name: "Using Go Modules"
+    url: "https://go.dev/blog/using-go-modules"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "go.mod defines the module path and dependency requirements (path + semantic version)"
+      - "go.sum contains expected cryptographic hashes of module versions; ensures deps don't change unexpectedly; both go.mod and go.sum should be checked into version control"
+      - "go mod tidy cleans up unused dependencies"
+
+  - name: "Managing Dependencies"
+    url: "https://go.dev/doc/modules/managing-dependencies"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Adding a dependency — go get adds require directives; a require directive tracks the minimum version a module depends on"
+      - "Getting a specific dependency version — go get pkg@version updates the require directive"
+      - "Synchronizing dependencies — go mod tidy adds necessary-but-missing modules and removes unused ones"
+
+  - name: "Go Module Version Numbering"
+    url: "https://go.dev/doc/modules/version-numbers"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "v0 — in development, unstable; no backward compatibility or stability guarantees"
+      - "v1 and above — signals the module is stable for use"
+      - "Major version — a v2+ update has a new module path with the major version appended; a new module with a separate history"
+      - "Pre-release version — alpha/beta milestones carry no stability guarantees"
+
+  - name: "Go Toolchains"
+    url: "https://go.dev/doc/toolchain"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The go line declares the minimum required Go version; the toolchain refuses to load a module declaring a higher minimum than its own version"
+      - "The toolchain line declares a suggested toolchain that takes precedence over the go line when selecting which toolchain to run"
+      - "GOTOOLCHAIN — selects which toolchain to run; default auto enables automatic toolchain switching; local always runs the bundled toolchain"
+      - "Go 1.21 changed the go line to be a mandatory minimum requirement"
+
+  - name: "Tutorial: Getting started with multi-module workspaces"
+    url: "https://go.dev/doc/tutorial/workspaces"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "go work init creates a go.work file for a workspace containing the listed module directories"
+      - "go work use adds a use directive to go.work"
+      - "go.work can be used instead of adding replace directives to work across multiple modules"
+      - "The use directive tells Go the listed module directories are main modules during a build"
+
+  - name: "Verified locally (Go 1.26.0, offline)"
+    url: "https://go.dev/ref/mod"
+    type: verification
+    accessed: "2026-06-25"
+    sections_used:
+      - "go version -> go1.26.0 windows/amd64"
+      - "go mod init example.com/m -> go.mod with module path + `go 1.25.0` directive"
+      - "go mod edit -json -> JSON with Module/Go/Require/Exclude/Replace/Retract/Tool/Ignore fields"
+      - "go mod edit -require / -tool / -go / -toolchain -> writes require, tool, go, and toolchain lines"
+      - "go mod verify -> 'all modules verified'"
+      - "go work init ./hello ./world -> go.work with `go 1.25.0` and a use block; go work edit -json shows Use[].DiskPath"
