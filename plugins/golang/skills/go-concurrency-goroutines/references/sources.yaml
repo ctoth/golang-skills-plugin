@@ -1,0 +1,85 @@
+sources:
+  - name: "Go Blog: Pipelines and cancellation"
+    url: "https://go.dev/blog/pipelines"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Resource leak — goroutines consume memory and runtime resources; heap references in goroutine stacks keep data from being GC'd"
+      - "Goroutines are not garbage collected; they must exit on their own"
+      - "A stage that fails to consume all inbound values leaves senders blocked indefinitely"
+      - "Closing a channel broadcasts cancellation — a receive on a closed channel proceeds immediately (the done channel)"
+      - "Pipeline guidelines — unblock senders with enough buffer or by signalling when the receiver may abandon the channel"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions#goroutine-lifetimes"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Goroutine Lifetimes — when you spawn goroutines, make it clear when or whether they exit"
+      - "Goroutines can leak by blocking on channel sends or receives; the GC will not terminate a goroutine blocked on a channel even with no references to it"
+      - "Concurrent code should be written such that the goroutine lifetimes are obvious"
+
+  - name: "Go Code Review Comments — Synchronous Functions"
+    url: "https://go.dev/wiki/CodeReviewComments#synchronous-functions"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Prefer synchronous functions over asynchronous ones"
+      - "Synchronous functions keep goroutines localized within a call, easing reasoning about lifetimes and avoiding leaks and data races"
+      - "Callers can add concurrency by calling from a separate goroutine; it is difficult, sometimes impossible, to remove unnecessary concurrency at the caller side"
+      - "Handle Errors — do not discard errors using _ variables (applied to g.Wait())"
+
+  - name: "Go sync package"
+    url: "https://pkg.go.dev/sync"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "WaitGroup — a counting semaphore to wait for a group of goroutines; must not be copied after first use"
+      - "WaitGroup.Add — positive delta when counter is zero must happen before a Wait; Add should execute before the statement creating the goroutine; callers should prefer WaitGroup.Go"
+      - "WaitGroup.Done — decrements the counter by one"
+      - "WaitGroup.Wait — blocks until the counter is zero"
+      - "WaitGroup.Go (Go 1.25) — calls f in a new goroutine and adds the task; when f returns the task is removed; the function f must not panic"
+
+  - name: "golang.org/x/sync/errgroup"
+    url: "https://pkg.go.dev/golang.org/x/sync/errgroup"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Package overview — synchronization, error propagation, and Context cancellation for groups of goroutines"
+      - "Group — a zero Group is valid, has no limit, and does not cancel on error; should not be reused"
+      - "Go — the first goroutine to return a non-nil error cancels the associated Context; the error is returned by Wait"
+      - "Wait — blocks until all Go calls return, then returns the first non-nil error"
+      - "SetLimit — limits the number of active goroutines to at most n; subsequent Go blocks until under the limit"
+      - "WithContext — derived Context is canceled on the first non-nil error from Go or the first Wait return, whichever is first"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "sync.WaitGroup.Go — makes the common pattern of creating and counting goroutines more convenient"
+      - "go vet waitgroup analyzer — reports misplaced calls to sync.WaitGroup.Add"
+
+  - name: "Go 1.22 Release Notes"
+    url: "https://go.dev/doc/go1.22"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Loop variable scoping — each iteration of a for loop now creates new variables, avoiding accidental sharing bugs (the goroutine capture fix)"
+
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Goroutines — a goroutine is a function executing concurrently with other goroutines in the same address space; multiplexed onto OS threads"
+      - "Share by communicating — do not communicate by sharing memory; instead, share memory by communicating"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Don't communicate by sharing memory, share memory by communicating"
+      - "Channels orchestrate; mutexes serialize"
+      - "Concurrency is not parallelism"
