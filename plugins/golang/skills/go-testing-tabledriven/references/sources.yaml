@@ -1,0 +1,73 @@
+sources:
+  - name: "Go Wiki — TableDrivenTests"
+    url: "https://go.dev/wiki/TableDrivenTests"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Table-driven testing is a way/perspective to write cleaner tests, not a tool or package"
+      - "The test iterates through all table entries and performs the necessary tests for each"
+      - "Test code is written once and amortized over all entries — write careful, good error messages"
+      - "On failure it is immediately obvious which test failed and why, without reading the test code"
+      - "A t.Errorf call is not an assertion; the test continues after an error is logged"
+      - "Struct-slice case table and t.Run(tt.in, ...) subtest example"
+
+  - name: "Using Subtests and Sub-benchmarks (Go blog)"
+    url: "https://go.dev/blog/subtests"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "testing.T.Run introduced in Go 1.7 for subtests/sub-benchmarks"
+      - "Subtests can be singled out on the command line with -run, slash-separated regexps matching the full name"
+      - "A parallel test never runs concurrently with a sequential test; suspended until the parent test function returns"
+      - "A test blocks until its function returns and all its subtests complete"
+      - "Setup/teardown via subtests runs at most once if any enclosed subtest runs"
+
+  - name: "Go testing package"
+    url: "https://pkg.go.dev/testing"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "T.Run — runs f as a subtest in a separate goroutine; blocks until f returns or calls t.Parallel"
+      - "T.Helper — marks the calling function a helper; file/line info skips it"
+      - "T.Cleanup — called when the test and all subtests complete, in last added, first called (LIFO) order"
+      - "T.Parallel — signals the test runs in parallel with (and only with) other parallel tests"
+      - "T.Errorf = Logf + Fail (continue); T.Fatal/Fatalf = Log(f) + FailNow (stop)"
+      - "FailNow calls runtime.Goexit; must be called from the test goroutine, not from spawned goroutines; does not stop them"
+      - "T.TempDir — temp dir auto-removed when the test and subtests complete; unique per call; Fatal on creation failure"
+      - "testing.Short — reports whether -test.short is set"
+      - "TestMain/testing.M — m.Run result passed to os.Exit; a low-level primitive, unnecessary for casual testing"
+
+  - name: "Go 1.22 Release Notes"
+    url: "https://go.dev/doc/go1.22"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "for-loop variables: previously created once and updated each iteration; in 1.22 each iteration creates new variables to avoid accidental sharing bugs (removes the tc := tc copy for parallel subtests)"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Got before want — print the actual value the function returned before the expected value"
+      - "Identify the function — failure messages should include the name of the function that failed"
+      - "Identify the input — failure messages should include the function inputs if they are short"
+      - "Test error semantics / types of equality — reflect.DeepEqual should not be used for equality (sensitive to unexported fields); prefer cmp for new code"
+      - "Mark test helpers — call t.Helper; restrictions on where helpers should be called"
+
+  - name: "google/go-cmp cmp package"
+    url: "https://pkg.go.dev/github.com/google/go-cmp/cmp"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "cmp is a more powerful, safer alternative to reflect.DeepEqual; intended only for tests; may panic if it cannot compare"
+      - "cmp.Diff returns a human-readable report of differences (y - x); empty iff Equal is true"
+      - "Diff output uses -/+ prefixes; Diff(want, got) labeled (-want +got)"
+      - "Unexported fields are not compared by default and cause panics unless suppressed via cmpopts.IgnoreUnexported or the Exporter option"
+
+  - name: "Go Wiki — LoopvarExperiment"
+    url: "https://go.dev/wiki/LoopvarExperiment"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Per-iteration loop variable semantics are gated on the module's go directive being go 1.22 or later"
