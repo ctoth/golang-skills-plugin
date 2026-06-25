@@ -1,0 +1,127 @@
+sources:
+  - name: "sync package — Mutex"
+    url: "https://pkg.go.dev/sync#Mutex"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "The zero value for a Mutex is an unlocked mutex"
+      - "A Mutex must not be copied after first use"
+
+  - name: "sync package — RWMutex"
+    url: "https://pkg.go.dev/sync#RWMutex"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "A RWMutex is a reader/writer mutual exclusion lock; the lock can be held by an arbitrary number of readers or a single writer"
+      - "The zero value for a RWMutex is an unlocked mutex"
+      - "A RWMutex must not be copied after first use"
+
+  - name: "sync package — Once and Once.Do"
+    url: "https://pkg.go.dev/sync#Once.Do"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "Once is an object that will perform exactly one action"
+      - "Do calls the function f if and only if Do is being called for the first time for this instance of Once"
+      - "if once.Do(f) is called multiple times, only the first call will invoke f, even if f has a different value in each invocation"
+      - "A Once must not be copied after first use"
+
+  - name: "sync package — OnceFunc / OnceValue / OnceValues (Go 1.21)"
+    url: "https://pkg.go.dev/sync#OnceValue"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "OnceFunc returns a function that invokes f only once. The returned function may be called concurrently"
+      - "OnceValue returns a function that invokes f only once and returns the value returned by f"
+      - "OnceValues returns a function that invokes f only once and returns the values returned by f"
+
+  - name: "sync package — Map"
+    url: "https://pkg.go.dev/sync#Map"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "The Map type is specialized. Most code should use a plain Go map instead, with separate locking or coordination, for better type safety and to make it easier to maintain other invariants along with the map content"
+      - "The Map type is optimized for two common use cases: (1) when the entry for a given key is only ever written once but read many times, as in caches that only grow, or (2) when multiple goroutines read, write, and overwrite entries for disjoint sets of keys"
+
+  - name: "sync package — Pool"
+    url: "https://pkg.go.dev/sync#Pool"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "A Pool is a set of temporary objects that may be individually saved and retrieved"
+      - "Any item stored in the Pool may be removed automatically at any time without notification. If the Pool holds the only reference when this happens, the item might be deallocated"
+      - "Pool's purpose is to cache allocated but unused items for later reuse, relieving pressure on the garbage collector"
+
+  - name: "sync package — WaitGroup"
+    url: "https://pkg.go.dev/sync#WaitGroup"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "A WaitGroup is a counting semaphore typically used to wait for a group of goroutines or tasks to finish"
+      - "A WaitGroup must not be copied after first use"
+
+  - name: "sync/atomic package"
+    url: "https://pkg.go.dev/sync/atomic"
+    type: package-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "Except for special, low-level applications, synchronization is better done with channels or the facilities of the sync package. Share memory by communicating; don't communicate by sharing memory"
+      - "Consider using the more ergonomic and less error-prone Int64.Add instead (of atomic.AddInt64)"
+      - "typed atomic types Int32/Int64/Uint32/Uint64/Bool/Pointer/Value (added Go 1.19)"
+      - "Int64 must not be copied after first use (and the same for Bool, Int32, Pointer, Value, etc.)"
+
+  - name: "Google Go Style Guide — Decisions: Copying"
+    url: "https://google.github.io/styleguide/go/decisions#copying"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "To avoid unexpected aliasing and similar bugs, be careful when copying a struct from another package. For example, synchronization objects such as sync.Mutex must not be copied"
+      - "In general, do not copy a value of type T if its methods are associated with the pointer type, *T"
+      - "This guidance also applies to copying sync.Mutex"
+
+  - name: "Google Go Style Guide — Decisions: Receiver Type"
+    url: "https://google.github.io/styleguide/go/decisions#receiver_type"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "If the receiver is a struct containing fields that cannot safely be copied, use a pointer receiver. Common examples are sync.Mutex and other synchronization types"
+      - "The Counter example: mu sync.Mutex field, Inc() with c.mu.Lock(); defer c.mu.Unlock(); c.total++"
+
+  - name: "Uber Go Style Guide — Zero-value Mutexes are Valid"
+    url: "https://github.com/uber-go/guide/blob/master/style.md#zero-value-mutexes-are-valid"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "The zero-value of sync.Mutex and sync.RWMutex is valid, so you almost never need a pointer to a mutex"
+      - "If you use a struct by pointer, then the mutex should be a non-pointer field on it. Do not embed the mutex on the struct, even if the struct is not exported"
+      - "The Mutex field, and the Lock and Unlock methods are unintentionally part of the exported API of SMap"
+
+  - name: "Uber Go Style Guide — Copy Slices and Maps at Boundaries"
+    url: "https://github.com/uber-go/guide/blob/master/style.md#copy-slices-and-maps-at-boundaries"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Slices and maps contain pointers to the underlying data so be wary of scenarios when they need to be copied"
+      - "snapshot is no longer protected by the mutex, so any access to the snapshot is subject to data races (return a copy made under the lock)"
+
+  - name: "cmd/vet — copylocks analyzer"
+    url: "https://pkg.go.dev/cmd/vet"
+    type: tool-doc
+    accessed: "2026-06-25"
+    sections_used:
+      - "copylocks: check for locks erroneously passed by value"
+      - "By default, all checks are performed"
+
+  - name: "Effective Go — concurrency"
+    url: "https://go.dev/doc/effective_go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Do not communicate by sharing memory; instead, share memory by communicating"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Channels orchestrate; mutexes serialize"
