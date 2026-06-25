@@ -1,0 +1,57 @@
+sources:
+  - name: "Defer, Panic, and Recover (Go blog)"
+    url: "https://go.dev/blog/defer-panic-and-recover"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Deferred function calls are executed in Last In First Out order after the surrounding function returns — LIFO"
+      - "A deferred function's arguments are evaluated when the defer statement is evaluated — the arg-eval gotcha"
+      - "When F calls panic, deferred functions in F are executed normally — defer runs on panic"
+      - "Deferred functions may read and assign to the returning function's named return values — recover-to-error mechanism"
+      - "Recover regains control of a panicking goroutine; only useful inside deferred functions; returns nil during normal execution"
+
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Defer — schedules a call before the enclosing function returns; cleanup regardless of return path; Close near Open; the i-loop prints 4 3 2 1 0"
+      - "Panic — panic for unrecoverable errors; libraries should avoid it; reasonable during init if the library cannot set itself up"
+      - "Recover — only useful inside deferred functions; per-goroutine safelyDo example; convert a panic to an error at package boundaries"
+
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Don't Panic — don't use panic for normal error handling; use error and multiple return values"
+
+  - name: "Go Language Specification — Defer statements / Handling panics"
+    url: "https://go.dev/ref/spec#Defer_statements"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Defer statements — function value and parameters evaluated when the defer statement executes; deferred calls run in reverse order; run when the surrounding function returns, including via panic"
+      - "Handling panics (https://go.dev/ref/spec#Handling_panics) — recover behavior during panic unwinding"
+    note: "Formal statement of the semantics quoted verbatim from the Go blog and Effective Go above; cited for provenance of the LIFO / arg-evaluation / runs-on-panic rules."
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions#dont-panic"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Don't panic — do not use panic for normal error handling; use error and multiple return values; log.Fatal/log.Exit for impossible conditions in main/init"
+
+  - name: "Go 1.14 Release Notes"
+    url: "https://go.dev/doc/go1.14"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Defer — most uses of defer now incur almost zero overhead (open-coded defers); usable in performance-critical code"
+
+  - name: "Uber Go Style Guide"
+    url: "https://github.com/uber-go/guide/blob/master/style.md#defer-to-clean-up"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Defer to Clean Up — use defer to clean up resources (files, locks); defer has an extremely small overhead, avoid only if function execution time is in the order of nanoseconds"
