@@ -1,0 +1,72 @@
+sources:
+  - name: "Range Over Function Types (Go Blog, Russ Cox)"
+    url: "https://go.dev/blog/range-functions"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "An iterator is a function that calls yield for each element; if the yield function returns false, no more values are needed, and the iterator can just return, doing any cleanup that may be required"
+      - "If the yield function never returns false, the iterator can just return after calling yield with all the values in the sequence"
+      - "There's a fair bit of complexity in the Go compiler and runtime to make this efficient, and to correctly handle things like break or panic in the loop"
+      - "Convention: container types provide an All method that returns an iterator"
+      - "iter.Pull / stop: calling the stop function causes the yield function to return false; you don't strictly need to call stop if the pull iterator returned false, but it's simpler to always call it"
+
+  - name: "iter package (standard library)"
+    url: "https://pkg.go.dev/iter"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "type Seq[V any] func(yield func(V) bool); type Seq2[K, V any] func(yield func(K, V) bool)"
+      - "Seq2 represents a sequence of paired values, conventionally key-value or index-value pairs"
+      - "An iterator is a function that passes successive elements of a sequence to a callback function, conventionally named yield; the function stops either when the sequence is finished or when yield returns false, indicating to stop the iteration early"
+      - "Yield returns true if the iterator should continue with the next element in the sequence, false if it should stop"
+      - "Yield panics if called after it returns false"
+      - "Reusable iterators: calling the iterator again walks the sequence again; single-use iterators report values from a data stream that cannot be rewound to start over"
+      - "func Pull[V any](seq Seq[V]) (next func() (V, bool), stop func()); func Pull2[K, V any](seq Seq2[K, V]) (next func() (K, V, bool), stop func())"
+      - "Stop ends the iteration; it must be called when the caller is no longer interested in next values and next has not yet signaled that the sequence is over; typically, callers should defer stop()"
+      - "The iterator method on a collection type is conventionally named All; Backward names a reverse-order iterator"
+
+  - name: "RangefuncExperiment (Go Wiki)"
+    url: "https://go.dev/wiki/RangefuncExperiment"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "The return true at the end of the body is the implicit continue at the end of the loop body; an explicit continue would translate to return true as well; a break statement would translate to return false instead"
+      - "Other control flow (labeled break, continue, goto out of the loop, return) requires setting a variable that the code outside the loop can consult when the loop breaks"
+      - "The yield function generated for the body checks if it is called after it has returned false or after the loop itself has exited; in either case, it will panic"
+
+  - name: "Go 1.23 Release Notes"
+    url: "https://go.dev/doc/go1.23"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The range clause in a for-range loop now accepts iterator functions of the types func(func() bool), func(func(K) bool), func(func(K, V) bool) as range expressions; calls of the iterator argument function produce the iteration values (range-over-func is standard, no longer GOEXPERIMENT=rangefunc)"
+      - "The new iter package provides the basic definitions for working with user-defined iterators"
+      - "slices: All (index, value), Values (elements), Backward, Collect, AppendSeq, Sorted, SortedFunc, SortedStableFunc, Chunk"
+      - "maps: All (key-value pairs), Keys, Values, Insert, Collect"
+
+  - name: "slices package (standard library)"
+    url: "https://pkg.go.dev/slices"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "func Values[Slice ~[]E, E any](s Slice) iter.Seq[E] — iterator over slice elements in order"
+      - "func All[Slice ~[]E, E any](s Slice) iter.Seq2[int, E]; func Backward[Slice ~[]E, E any](s Slice) iter.Seq2[int, E]"
+      - "func Collect[E any](seq iter.Seq[E]) []E — collects into a new slice; if seq is empty, the result is nil"
+      - "func Sorted[E cmp.Ordered](seq iter.Seq[E]) []E; func AppendSeq[Slice ~[]E, E any](s Slice, seq iter.Seq[E]) Slice"
+      - "func Chunk[Slice ~[]E, E any](s Slice, n int) iter.Seq[Slice] — consecutive sub-slices of up to n elements; panics if n < 1"
+
+  - name: "maps package (standard library)"
+    url: "https://pkg.go.dev/maps"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "func Keys[Map ~map[K]V, K comparable, V any](m Map) iter.Seq[K] — iterator over keys; iteration order is not specified"
+      - "func Values[Map ~map[K]V, K comparable, V any](m Map) iter.Seq[V]; func All[Map ~map[K]V, K comparable, V any](m Map) iter.Seq2[K, V]"
+      - "func Collect[K comparable, V any](seq iter.Seq2[K, V]) map[K]V; func Insert[Map ~map[K]V, K comparable, V any](m Map, seq iter.Seq2[K, V])"
+
+  - name: "Go Specification — For statements (range over function values)"
+    url: "https://go.dev/ref/spec#For_statements"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Range expressions may be functions of types func(func() bool), func(func(V) bool), func(func(K, V) bool); the iteration values are produced by successive yield calls"
