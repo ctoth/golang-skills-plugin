@@ -1,0 +1,82 @@
+sources:
+  - name: "Go Fuzzing"
+    url: "https://go.dev/security/fuzz/"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "A fuzz test must be a function named like FuzzXxx, which accepts only a *testing.F, and has no return value"
+      - "Fuzz target — a method call to (*testing.F).Fuzz which accepts a *testing.T first, followed by the fuzzing arguments; no return value; exactly one fuzz target per fuzz test"
+      - "Seed corpus — f.Add entries and files in testdata/fuzz/{FuzzTestName} must have types identical to the fuzzing arguments, in the same order"
+      - "Generated corpus is maintained by the engine in $GOCACHE/fuzz"
+      - "To enable fuzzing, run go test with the -fuzz flag, providing a regex matching a single fuzz test; other tests run first"
+      - "Failing input is minimized and written to testdata/fuzz/FuzzFoo/<hash>; it then runs by default with go test as a regression test"
+
+  - name: "Go testing package"
+    url: "https://pkg.go.dev/testing"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "func BenchmarkXxx(*testing.B) are benchmarks, executed when -bench is provided; run sequentially"
+      - "B.Loop — resets the timer on first call; stops it when returning false; keeps args/results/assigned vars in the loop alive (runtime.KeepAlive transform); condition must be written exactly as b.Loop(); after it returns false b.N holds the iteration count"
+      - "Benchmarks should either use Loop or contain a loop to b.N, but not both; Loop runs the function once per measurement vs b.N runs setup/cleanup several times"
+      - "B.ReportAllocs enables malloc statistics for this benchmark only; equivalent to -test.benchmem scoped to the function"
+      - "B.ResetTimer zeroes elapsed time and memory allocation counters"
+      - "B.RunParallel(body func(*PB)) distributes b.N across GOMAXPROCS goroutines; body iterates until pb.Next() is false; must not call StartTimer/StopTimer/ResetTimer or B.Run"
+      - "FuzzXxx(*testing.F) are fuzz tests; F.Add adds to the seed corpus; F.Fuzz(ff) ff has first arg *T then the fuzzed types; allowed types are []byte,string,bool,byte,rune,int*,uint*,float32,float64; ff must not call *F methods (use *T); must not retain/mutate input args; called exactly once"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "testing.B.Loop — faster and less error-prone than b.N; for b.Loop() { ... } in place of for range b.N"
+      - "Two advantages: the benchmark function executes exactly once per -count so setup/cleanup run once; function call parameters and results are kept alive, preventing the compiler from fully optimizing away the loop body"
+
+  - name: "testing/synctest package"
+    url: "https://pkg.go.dev/testing/synctest"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Test runs a function in an isolated bubble; goroutines started within the bubble are part of it; waits for all to exit; deadlock fails the test"
+      - "Within a bubble the time package uses a fake clock per bubble; initial time midnight UTC 2000-01-01; time advances only when every goroutine in the bubble is durably blocked"
+      - "Durably blocked — blocked and can only be unblocked by another goroutine in the same bubble (channel op, select, sync.Cond.Wait, WaitGroup.Wait, time.Sleep on bubble-internal state)"
+      - "Wait blocks until every goroutine within the current bubble, other than the current goroutine, is durably blocked; must not be called outside a bubble or concurrently"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "New testing/synctest package; Test runs in an isolated bubble with virtualized time; clock moves forward instantaneously if all goroutines in the bubble are blocked"
+      - "Wait waits for all goroutines in the current bubble to block"
+      - "First available in 1.24 under GOEXPERIMENT=synctest with a slightly different API; graduated to general availability; old API removed in Go 1.26"
+
+  - name: "The cover story (Go blog)"
+    url: "https://go.dev/blog/cover"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Test coverage describes how much of a package's code is exercised; 80% of statements run = 80% coverage"
+      - "go test -cover prints 'coverage: NN.N% of statements'"
+      - "-coverprofile=cover.out writes the profile and automatically sets -cover"
+      - "go tool cover -func=cover.out for per-function breakdown; -html=cover.out for the green/red/grey source view"
+      - "Coverage instruments executable sections; it measures statements executed, not assertion quality"
+
+  - name: "Google Go Style Guide — Decisions (assertion libraries)"
+    url: "https://google.github.io/styleguide/go/decisions#assert"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Do not create 'assertion libraries' as helpers for testing"
+      - "Assertion libraries tend to either stop the test early or omit relevant information about what the test got right"
+      - "Too many assertion functions and libraries lead to a fragmented developer experience"
+      - "Instead of creating a domain-specific language for testing, use Go itself; prefer standard libraries such as cmp and fmt"
+
+  - name: "stretchr/testify"
+    url: "https://pkg.go.dev/github.com/stretchr/testify"
+    type: documentation
+    accessed: "2026-06-25"
+    sections_used:
+      - "assert package — every assert func returns a bool indicating success; continues on failure"
+      - "require package — implements the same assertions as assert but stops test execution when a test fails (t.FailNow); must be called from the test goroutine, not spawned goroutines"
+      - "mock package for mock objects; suite package for struct-based suites (does not support parallel tests)"
