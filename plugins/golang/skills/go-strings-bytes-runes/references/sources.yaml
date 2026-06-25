@@ -1,0 +1,78 @@
+sources:
+  - name: "Strings, bytes, runes and characters in Go"
+    url: "https://go.dev/blog/strings"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "In Go, a string is in effect a read-only slice of bytes"
+      - "A string holds arbitrary bytes; not required to hold Unicode/UTF-8 text"
+      - "Indexing a string accesses individual bytes, not characters"
+      - "Go source code is defined to be UTF-8 text; a string literal always holds valid UTF-8 sequences"
+      - "rune is an alias for int32, used when an integer value represents a code point"
+      - "A for range loop decodes one UTF-8-encoded rune per iteration; index is the byte offset of the current rune"
+
+  - name: "Go strings package"
+    url: "https://pkg.go.dev/strings"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Builder — efficiently build a string using Write methods; minimizes memory copying; zero value is ready to use; do not copy a non-zero Builder"
+      - "Cut (go1.18) — slices s around the first instance of sep, returning before/after and a found bool"
+      - "Fields — splits around runs of white space; every returned element is non-empty; leading/trailing white space discarded"
+      - "TrimSpace — returns a substring with leading and trailing white space removed, as defined by Unicode"
+
+  - name: "Go unicode/utf8 package"
+    url: "https://pkg.go.dev/unicode/utf8"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "RuneCountInString — rune (character) count of a string"
+      - "DecodeRuneInString — decodes the first rune; returns (RuneError, 0) on empty, (RuneError, 1) on invalid encoding"
+      - "ValidString — reports whether s consists entirely of valid UTF-8-encoded runes"
+      - "RuneLen — number of bytes in the UTF-8 encoding of a rune; -1 if invalid"
+      - "UTFMax = 4 — maximum bytes of a UTF-8 encoded Unicode character; RuneError = U+FFFD"
+
+  - name: "The Go Programming Language Specification — Conversions"
+    url: "https://go.dev/ref/spec#Conversions"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Converting an integer to a string yields the UTF-8 representation of that code point; string(65) == \"A\"; out-of-range values become U+FFFD"
+      - "Converting a slice of bytes to a string yields the bytes of the slice; string([]byte{65,66,67}) == \"ABC\""
+      - "Converting a slice of runes to a string concatenates the individual rune values"
+
+  - name: "Go strconv package"
+    url: "https://pkg.go.dev/strconv"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Package overview — conversions to and from string representations of basic data types"
+      - "Itoa — equivalent to FormatInt(int64(i), 10)"
+      - "Atoi — equivalent to ParseInt(s, 10, 0), converted to int; returns an error"
+      - "FormatInt — string representation of i in the given base (2..36)"
+      - "ParseInt — parses a signed integer in a given base and bit size"
+
+  - name: "Go vet — stringintconv check"
+    url: "https://pkg.go.dev/cmd/vet"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "stringintconv — flags string(x) where x is an integer (not byte/rune) type"
+      - "Such conversions return the UTF-8 representation of code point x, not a decimal string as one might expect"
+      - "Fix: string(rune(x)) for the code point, or strconv.Itoa for the decimal string (via `go tool vet help stringintconv`)"
+
+  - name: "Text normalization in Go"
+    url: "https://go.dev/blog/normalization"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "A byte-to-byte comparison does not give the right result for canonically equivalent strings (e.g. é as one rune vs e + combining accent)"
+      - "Normalization (golang.org/x/text/unicode/norm) makes canonically equivalent strings share a byte representation"
+
+  - name: "Uber Go Style Guide"
+    url: "https://github.com/uber-go/guide/blob/master/style.md"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Prefer strconv over fmt — strconv is faster than fmt for converting primitives to/from strings"
+      - "Avoid Repeated String-to-Byte Conversions — perform the []byte(string) conversion once and capture the result, not repeatedly in a loop"
