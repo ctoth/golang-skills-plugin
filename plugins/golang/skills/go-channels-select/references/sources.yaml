@@ -1,0 +1,86 @@
+sources:
+  - name: "Go Programming Language Specification — Channel types"
+    url: "https://go.dev/ref/spec#Channel_types"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Channel direction — a channel may be constrained only to send (chan<- T) or only to receive (<-chan T) by assignment or explicit conversion"
+      - "make capacity — zero or absent capacity is unbuffered (succeeds only when both sender and receiver are ready); nonzero is buffered (succeeds without blocking if not full on send / not empty on receive)"
+      - "A nil channel is never ready for communication"
+
+  - name: "Go Programming Language Specification — Send statements"
+    url: "https://go.dev/ref/spec#Send_statements"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "A send on an unbuffered channel can proceed if a receiver is ready; on a buffered channel if there is room in the buffer"
+      - "A send on a closed channel proceeds by causing a run-time panic"
+      - "A send on a nil channel blocks forever"
+
+  - name: "Go Programming Language Specification — Receive operator"
+    url: "https://go.dev/ref/spec#Receive_operator"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "A receive operation on a closed channel can always proceed immediately, yielding the element type's zero value after any previously sent values have been received"
+      - "Receiving from a nil channel blocks forever"
+      - "comma-ok form (x, ok := <-ch): ok is true if delivered by a successful send, false if it is a zero value generated because the channel is closed and empty"
+
+  - name: "Go Programming Language Specification — Close"
+    url: "https://go.dev/ref/spec#Close"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "close(ch) records that no more values will be sent on the channel"
+      - "It is an error if ch is a receive-only channel"
+      - "Sending to or closing a closed channel causes a run-time panic"
+      - "Closing the nil channel also causes a run-time panic"
+      - "After calling close, and after any previously sent values have been received, receive operations return the zero value without blocking"
+
+  - name: "Go Programming Language Specification — Select statements"
+    url: "https://go.dev/ref/spec#Select_statements"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "A select statement chooses which of a set of possible send or receive operations will proceed"
+      - "If one or more communications can proceed, a single one is chosen via a uniform pseudo-random selection"
+      - "Otherwise, if there is a default case, that case is chosen"
+      - "If there is no default case, the select blocks until at least one communication can proceed"
+      - "Communication on nil channels can never proceed; a select with only nil channels and no default case blocks forever"
+
+  - name: "Go Concurrency Patterns: Pipelines and cancellation"
+    url: "https://go.dev/blog/pipelines"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Stages close their outbound channels when all the send operations are done"
+      - "Stages keep receiving values from inbound channels until those channels are closed or the senders are unblocked"
+      - "Closing a channel works because a receive operation on a closed channel can always proceed immediately, yielding the element type's zero value"
+      - "This close is effectively a broadcast signal to the senders"
+      - "The done signal channel: done := make(chan struct{})"
+
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Do not communicate by sharing memory; instead, share memory by communicating"
+      - "Unbuffered channels combine communication—the exchange of a value—with synchronization—guaranteeing that two goroutines are in a known state"
+      - "Receivers always block until there is data to receive; on an unbuffered channel the sender blocks until the receiver has received the value"
+      - "A buffered channel can be used like a semaphore, for instance to limit throughput"
+
+  - name: "Uber Go Style Guide — Channel Size is One or None"
+    url: "https://github.com/uber-go/guide/blob/master/style.md#channel-size-is-one-or-none"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Channels should usually have a size of one or be unbuffered; by default unbuffered with size zero"
+      - "Any other size must be subject to a high level of scrutiny — consider how the size is determined, what prevents the channel from filling up under load and blocking writers, and what happens when it does"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Channels orchestrate; mutexes serialize"
+      - "Don't communicate by sharing memory, share memory by communicating"
