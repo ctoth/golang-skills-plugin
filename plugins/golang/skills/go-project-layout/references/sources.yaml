@@ -1,0 +1,78 @@
+sources:
+  - name: "Organizing a Go module"
+    url: "https://go.dev/doc/modules/layout"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Basic package — a basic Go package has all its code in the project's root directory; the project consists of a single module, which consists of a single package; the package name matches the last path component of the module name"
+      - "Multiple files — a Go package can be split into multiple files, all residing within the same directory"
+      - "Supporting packages — larger packages or commands may benefit from splitting off some functionality into supporting packages"
+      - "internal — placing packages into a directory named internal prevents other modules from depending on them; since other projects cannot import code from internal, we're free to refactor its API without breaking external users; keep packages in internal as much as possible"
+      - "cmd — a common convention is placing all commands in a repository into a cmd directory; not strictly necessary in a commands-only repo, but useful in a mixed repository with both commands and importable packages"
+      - "Server projects — typically won't have packages for export; keep the Go packages implementing the server's logic in the internal directory; keep all Go commands together in a cmd directory"
+      - "The document is the authoritative Go-team layout guidance; it uses the module root, internal/, and cmd/, and does not mention or recommend a pkg/ directory"
+
+  - name: "Go Blog — Package Names"
+    url: "https://go.dev/blog/package-names"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Good package names are short and clear, lower case with no under_scores or mixedCaps; often simple nouns like time, list, http"
+      - "A package name and its contents' names are coupled, since client code uses them together; when designing a package, take the client's point of view"
+      - "If you cannot come up with a package name that's a meaningful prefix for the package's contents, the package abstraction boundary may be wrong"
+      - "Avoid meaningless package names — util, common, misc provide clients with no sense of what the package contains, making it harder for clients to use and for maintainers to keep focused"
+      - "Don't use a single package for all your APIs (api, types, interfaces) — they grow without bound, provide no guidance, accumulate dependencies, and collide with other imports"
+      - "Since client code uses the package name as a prefix, the names for the package's contents need not repeat the package name"
+
+  - name: "Go 1.4 Release Notes — Internal packages"
+    url: "https://go.dev/doc/go1.4#internalpackages"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "When the go command sees an import of a package with internal in its path, it verifies that the package doing the import is within the tree rooted at the parent of the internal directory"
+      - "Example: a package .../a/b/c/internal/d/e/f can be imported only by code in the directory tree rooted at .../a/b/c; it cannot be imported by code in .../a/b/g or in any other repository"
+
+  - name: "Google Go Style Guide — Best Practices"
+    url: "https://google.github.io/styleguide/go/best-practices"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Package size — putting your entire project in a single package would likely make that package too large"
+      - "Package size — a good coupling test: if a hypothetical user must import both packages in order to use either in any meaningful way, combining them together is usually the right thing to do; when something is conceptually distinct, giving it its own small package can make it easier to use"
+      - "Package naming — Go package names should be related to what the package provides; naming a package just util, helper, common or similar is usually a poor choice; uninformative names make code harder to read and cause needless import conflicts"
+
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go#package-names"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Package names — the buffered reader type in the bufio package is called Reader, not BufReader, because users see it as bufio.Reader (no stutter)"
+
+  - name: "go help packages (cmd/go documentation)"
+    url: "https://pkg.go.dev/cmd/go#hdr-Package_lists_and_patterns"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The name main indicates a command, not a library; commands are built into binaries and cannot be imported — so logic in package main is not unit-testable or reusable"
+
+  - name: "Go specification — Import declarations"
+    url: "https://go.dev/ref/spec#Import_declarations"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "It is illegal for a package to import itself, directly or indirectly — Go forbids import cycles, so a cycle is a signal of a wrong package boundary"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "A little copying is better than a little dependency — a grab-bag package's transitive dependencies are a cost the structure imposes on every importer"
+      - "Clear is better than clever — the simplest tree that names each part for its job is the one nobody downstream has to decode"
+
+  - name: "golang-standards/project-layout (community, NOT official)"
+    url: "https://github.com/golang-standards/project-layout"
+    type: community-repo
+    accessed: "2026-06-25"
+    sections_used:
+      - "Cited only to debunk: this community repository is not endorsed by the Go team; the authoritative layout guidance is go.dev/doc/modules/layout; its deep tree over-structures small projects"
