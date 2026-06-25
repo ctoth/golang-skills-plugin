@@ -1,0 +1,71 @@
+sources:
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go#names"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "MixedCaps — the convention in Go is to use MixedCaps or mixedCaps rather than underscores to write multiword names"
+      - "Getters — it's neither idiomatic nor necessary to put Get into the getter's name; field owner is read with Owner() not GetOwner(); setter is SetOwner; upper-case names provide the export hook"
+      - "Interface names — one-method interfaces are named by the method name plus an -er suffix: Reader, Writer, Formatter, CloseNotifier; call your string-converter String not ToString"
+      - "Package names — lower case, single-word names, no underscores or mixedCaps; the buffered reader in bufio is Reader not BufReader because users see bufio.Reader"
+
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments#initialisms"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Initialisms — words that are initialisms or acronyms have a consistent case; URL appears as URL or url never Url; ServeHTTP not ServeHttp; appID not appId; xmlHTTPRequest / XMLHTTPRequest"
+      - "Variable Names — names should be short rather than long; prefer c to lineCount, i to sliceIndex; the further from its declaration, the more descriptive the name must be"
+      - "Receiver Names — one or two letter abbreviation of the type; don't use me/this/self; be consistent across all methods of the type"
+      - "Mixed Caps — an unexported constant is maxLength not MaxLength or MAX_LENGTH"
+      - "Package Names — in package chubby you don't need ChubbyFile; name the type File so clients write chubby.File"
+      - "Doc Comments — all top-level, exported names should have doc comments, as should non-trivial unexported declarations"
+      - "Indent Error Flow — keep the normal code path at a minimal indentation and indent the error handling, dealing with it first, to permit visually scanning the normal path quickly"
+
+  - name: "Go Doc Comments"
+    url: "https://go.dev/doc/comment"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Doc comments appear immediately before top-level package, const, func, type, and var declarations with no intervening newlines"
+      - "Every exported (capitalized) name should have a doc comment; comments start with complete sentences naming the declared symbol"
+      - "Package comment — every package should have one; the first sentence begins with 'Package '; for multi-file packages it lives in only one source file"
+      - "Deprecated — paragraphs starting with 'Deprecated:' are treated as deprecation notices"
+      - "Gofmt reformats doc comments to a canonical form (dash bullets, tab-indented code blocks) and preserves paragraph line breaks without rewrapping"
+
+  - name: "Go Blog — Package Names"
+    url: "https://go.dev/blog/package-names"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Good package names are short and clear, lower case with no under_scores or mixedCaps; often simple nouns like time, list, http"
+      - "Avoid meaningless package names — util, common, misc give no sense of contents, accumulate dependencies, and collide with other imports"
+      - "Don't put all APIs in one package named api, types, or interfaces; such packages grow without bound and provide no guidance"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions#naming"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Naming — names in Go should in general not contain underscores"
+      - "Receiver names — short, usually one or two letters, abbreviations for the type, applied consistently to every receiver"
+      - "Getters — function and method names should not use a Get prefix unless the underlying concept uses 'get'; prefer Counts over GetCounts"
+      - "Initialisms — words that are initialisms or acronyms (URL, NATO) should have the same case; URL or url, never Url"
+      - "Package names — concise, lowercase letters and numbers only; avoid uninformative names like util, utility, common, helper, model, testhelper"
+      - "Doc comments — all top-level exported names must have doc comments; full sentences that begin with the name of the object being described"
+
+  - name: "Uber Go Style Guide"
+    url: "https://github.com/uber-go/guide/blob/master/style.md"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Reduce Nesting — code should reduce nesting where possible by handling error cases/special conditions first and returning early or continuing the loop"
+      - "Avoid Naked Parameters — naked parameters in function calls can hurt readability; add C-style /* ... */ comments for parameter names when their meaning is not obvious"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "Clear is better than clever — naming and doc comments are an empathy rule for the next reader"
+      - "Gofmt's style is no one's favorite, yet gofmt is everyone's favorite — mechanical formatting is not a judgment call"
