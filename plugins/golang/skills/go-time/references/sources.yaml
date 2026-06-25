@@ -1,0 +1,56 @@
+sources:
+  - name: "Go time package"
+    url: "https://pkg.go.dev/time"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "time.Now returns a Time with both a wall clock reading and a monotonic clock reading; comparisons and subtractions use the monotonic reading"
+      - "Prefer t.Equal(u) to t == u; Equal uses the most accurate comparison and handles a missing monotonic reading"
+      - "== compares not just the instant but also the Location and the monotonic clock reading; raw Time is a poor map/database key"
+      - "Reference time Mon Jan 2 15:04:05 MST 2006 (Unix 1136239445); layout 01/02 03:04:05PM '06 -0700"
+      - "Duration represents elapsed time as an int64 nanosecond count; max ~290 years"
+      - "Since returns time elapsed since t; shorthand for time.Now().Sub(t)"
+      - "Sub returns the duration t-u; Add returns t+d; Before/After report ordering; AddDate adds years/months/days"
+      - "NewTicker: as of Go 1.23 the GC can recover unreferenced tickers; Stop no longer needed to help the GC (but still needed to stop the work)"
+      - "time.After / NewTimer: as of Go 1.23 the GC can recover unreferenced, unstopped timers"
+      - "Parse returns (Time, error); the error must be checked"
+
+  - name: "Go time package — Monotonic Clocks section"
+    url: "https://pkg.go.dev/time#hdr-Monotonic_Clocks"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "If both t and u contain monotonic readings, t.After/Before/Equal/Compare/Sub use the monotonic readings alone, ignoring wall readings"
+      - "t.AddDate, t.Round, t.Truncate are wall computations and strip the monotonic reading; t.In, t.Local, t.UTC also strip it"
+      - "Serialized forms (GobEncode, MarshalBinary, MarshalJSON, MarshalText) omit the monotonic reading; Format provides no format for it"
+
+  - name: "Go time package — constants"
+    url: "https://pkg.go.dev/time#pkg-constants"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "DateOnly = \"2006-01-02\"; DateTime = \"2006-01-02 15:04:05\"; TimeOnly = \"15:04:05\""
+      - "RFC3339 = \"2006-01-02T15:04:05Z07:00\"; Layout = \"01/02 03:04:05PM '06 -0700\"; ANSIC = \"Mon Jan _2 15:04:05 2006\""
+
+  - name: "Go 1.23 Release Notes"
+    url: "https://go.dev/doc/go1.23"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Timers and Tickers no longer referenced become eligible for GC immediately, even if Stop was not called; earlier Go did not collect unstopped timers until they fired and never collected unstopped tickers"
+      - "The timer channel is now unbuffered, capacity 0; no stale values prepared before a Reset/Stop are sent or received after; len/cap now return 0"
+      - "New behaviors are gated on a go.mod go line of 1.23.0+; GODEBUG asynctimerchan=1 reverts to the old asynchronous channel behavior"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "encoding/json omitzero omits zero-valued time.Time, unlike omitempty (cross-reference for the zero time.Time JSON trap)"
+
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Handle Errors — do not discard errors using _ variables; the time.Parse / LoadLocation error must be checked"
