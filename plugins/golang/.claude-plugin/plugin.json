@@ -1,0 +1,8 @@
+{
+  "name": "golang",
+  "description": "Go code-quality skills — idiomatic error handling, concurrency safety, interface design, generics, testing, modules, performance, and more",
+  "version": "0.1.0",
+  "author": {
+    "name": "Q"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "golang-skills-marketplace",
+  "owner": {
+    "name": "Q"
+  },
+  "metadata": {
+    "description": "Agent skills for writing and improving idiomatic, modern Go code"
+  },
+  "plugins": [
+    {
+      "name": "golang",
+      "source": "./plugins/golang",
+      "description": "Go code-quality skills — error handling, concurrency, interfaces, generics, testing, modules, and more"
+    }
+  ]
+}
