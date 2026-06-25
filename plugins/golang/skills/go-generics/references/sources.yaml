@@ -1,0 +1,84 @@
+sources:
+  - name: "When To Use Generics (Ian Lance Taylor)"
+    url: "https://go.dev/blog/when-generics"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "If you find yourself writing the exact same code multiple times, where the only difference between the copies is that the code uses different types, consider whether you can use a type parameter"
+      - "avoid type parameters until you notice that you are about to write the exact same code multiple times"
+      - "If all you need to do with a value of some type is call a method on that value, use an interface type, not a type parameter"
+      - "do not replace interface types with type parameters; omitting the type parameter makes the function easier to write, easier to read, and the execution time will likely be the same"
+      - "if the implementation of a method is the same for all types, use a type parameter; if the implementation is different for each type, use an interface type"
+      - "writing functions that operate on the special container types (slices, maps, channels) where the code makes no assumptions about the element types"
+      - "general purpose data structures (linked list, binary tree) — a type parameter avoids type assertions and is fully type checked at build time, and can store data more efficiently"
+      - "write Go programs by writing code, not by defining types; start by writing functions; it's easy to add type parameters later"
+
+  - name: "An Introduction To Generics"
+    url: "https://go.dev/blog/intro-generics"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Type parameter lists use square brackets; func GMin[T constraints.Ordered](x, y T) T"
+      - "A type constraint is a meta-type; in Go, type constraints must be interfaces"
+      - "The ~string element means the set of all types whose underlying type is string"
+      - "any is a Go 1.18 alias for the empty interface; the [S ~[]E, E any] shape"
+      - "Type inference: the compiler can infer the type argument from ordinary arguments; calling generic functions looks no different than calling ordinary functions"
+
+  - name: "Go Spec — Type constraints"
+    url: "https://go.dev/ref/spec#Type_constraints"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "A type constraint is an interface that defines the set of permissible type arguments and controls supported operations"
+      - "The predeclared interface comparable denotes the set of all non-interface types that are strictly comparable; []byte, interface{} do not implement comparable"
+      - "comparable and interfaces embedding it may only be used as type constraints, not as value/variable types"
+      - "A term of the form ~T specifies the underlying type T; in ~T the underlying type of T must be itself and T cannot be an interface"
+      - "Union elements: terms separated by | denote the union of their type sets; non-interface terms must be pairwise disjoint"
+
+  - name: "cmp package (standard library)"
+    url: "https://pkg.go.dev/cmp"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Ordered is a constraint that permits any ordered type: any type that supports the operators < <= >= > (defined with ~ terms over the integer, float, and string kinds)"
+      - "Compare[T Ordered](x, y T) int; Less[T Ordered](x, y T) bool; Or[T comparable](vals ...T) T"
+
+  - name: "slices package (standard library)"
+    url: "https://pkg.go.dev/slices"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Contains[S ~[]E, E comparable](s S, v E) bool — reports whether v is present in s"
+      - "Index[S ~[]E, E comparable](s S, v E) int"
+      - "Sort[S ~[]E, E cmp.Ordered](x S); SortFunc[S ~[]E, E any](x S, cmp func(a, b E) int)"
+      - "Max[S ~[]E, E cmp.Ordered](x S) E; Min[S ~[]E, E cmp.Ordered](x S) E; Equal[S ~[]E, E comparable](s1, s2 S) bool"
+      - "ContainsFunc — reports whether any element satisfies a predicate (used for non-comparable elements)"
+
+  - name: "maps package (standard library)"
+    url: "https://pkg.go.dev/maps"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "maps.Keys / maps.Values return iterators over a map; pair with slices.Sorted to get an ordered key slice"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Go 1.24 now fully supports generic type aliases: a type alias may be parameterized like a defined type"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The restriction that a generic type may not refer to itself in its type parameter list has been lifted; a constraint may refer to the generic type being constrained (e.g. type Adder[A Adder[A]] interface{ Add(A) A })"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "Clear is better than clever — the restraint rule behind don't-reach-for-generics-first"
+      - "interface{} says nothing — avoid any + type switch where a type parameter keeps the type"
