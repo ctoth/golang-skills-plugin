@@ -1,0 +1,55 @@
+sources:
+  - name: "Structured Logging with slog"
+    url: "https://go.dev/blog/slog"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Logger/Handler split — frontend Logger calls backend Handler so packages interoperate"
+      - "Key-value variadic vs typed attrs — controversy; designers added a vet check but kept the light syntax"
+      - "LogAttrs / Attr — build Attrs from common types to minimize allocations; faster than alternating k-v"
+      - "Levels — Debug/Info/Warn/Error are just integers (Info=0, Warn=4); general Log takes the level"
+      - "Groups — combine attributes into groups to add structure and disambiguate keys"
+      - "With — add attributes that appear in all of a logger's output; also a performance win"
+      - "Handlers — TextHandler emits key=value; JSONHandler emits line-delimited JSON objects"
+      - "Performance — Enabled drops unwanted events early; WithAttrs/WithGroup pre-format once; allocation focus"
+
+  - name: "Go log/slog package"
+    url: "https://pkg.go.dev/log/slog"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Info/Warn/Error/Debug call the same method on the default logger"
+      - "Logger.Log arg processing — string+next becomes an Attr; a dangling arg becomes a value under key !BADKEY"
+      - "Typed attr constructors — String, Int, Bool, Time, Any return an Attr"
+      - "LogAttrs — accepts only Attrs, not alternating keys and values; allows it to avoid allocation"
+      - "With — returns a Logger that includes the given attributes in each output operation"
+      - "Group — collect several key-value pairs under a single key"
+      - "SetDefault — makes l the default Logger used by top-level Info/Debug/etc"
+      - "TextHandler (key=value) and JSONHandler / NewJSONHandler (line-delimited JSON)"
+      - "InfoContext / Log / LogAttrs take a context.Context first argument"
+      - "HandlerOptions — Level (minimum record level; nil assumes LevelInfo), AddSource, ReplaceAttr"
+      - "LevelVar — adjust the minimum level dynamically without rebuilding the handler"
+
+  - name: "Go log package"
+    url: "https://pkg.go.dev/log"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Fatal/Fatalf/Fatalln — equivalent to Print[f|ln] followed by a call to os.Exit(1)"
+      - "Panic/Panicf/Panicln — equivalent to Print[f|ln] followed by a call to panic()"
+      - "Print/Printf/Println — standard logger writing to stderr; unstructured prose"
+
+  - name: "Google Go Style Guide — Best Practices"
+    url: "https://google.github.io/styleguide/go/best-practices"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Logging errors / handling once — if you return an error, don't also log it; let the caller handle it"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Global variables — prefer explicit arguments/struct fields over mutable exported globals; configure at the edge"
+      - "Logging — Google codebase uses a variant of log; log.Fatal aborts; prefer non-formatting log.Info(v)"
