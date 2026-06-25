@@ -1,0 +1,67 @@
+sources:
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "Clear is better than clever — the axis-2 ceiling and the empathy framing"
+      - "Errors are values / Don't just check errors, handle them gracefully — the headline floor rule"
+      - "Don't panic — panic is not ordinary error handling"
+      - "The bigger the interface, the weaker the abstraction — interface pollution"
+      - "interface{} says nothing — over-broad abstraction"
+      - "A little copying is better than a little dependency — over-abstraction / scaffolding"
+      - "Make the zero value useful — needless constructors"
+      - "Gofmt's style is no one's favorite, yet gofmt is everyone's favorite — formatting is settled"
+
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Introduction — Java programs are written in Java, not Go; understand Go's properties and idioms"
+      - "Getters — don't put Get into the getter's name; Owner() not GetOwner()"
+      - "Interfaces — interfaces specify behavior; one/two-method interfaces are common"
+      - "Package names — name packages for what they provide (no util/common grab-bags)"
+
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Handle Errors — do not discard errors using _ variables; check, handle, return, or panic"
+      - "Don't Panic — don't use panic for normal error handling; use error and multiple return values"
+      - "Indent Error Flow — keep the normal code path at minimal indentation; handle the error first and return"
+      - "Interfaces — interfaces belong in the consuming package, not the implementor; don't define them for mocking or before use"
+      - "Variable Names — short names; the further from declaration, the more descriptive"
+
+  - name: "Errors are values (Rob Pike)"
+    url: "https://go.dev/blog/errors-are-values"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Errors are values and the full power of the Go programming language is available for processing them"
+      - "Whatever you do, always check your errors!"
+
+  - name: "Google Go Style Guide — Guide"
+    url: "https://google.github.io/styleguide/go/guide"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Core principles, in order of importance — clarity, simplicity, concision, maintainability, consistency"
+      - "Least mechanism — prefer the way that uses the most standard tools"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Getters — no Get/get prefix; use Counts over GetCounts"
+      - "Global variables / Flags — prefer explicit arguments and struct fields over exported global variables"
+
+  - name: "When To Use Generics (Go blog)"
+    url: "https://go.dev/blog/when-generics"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "If all you need is to call a method, use an interface type, not a type parameter"
+      - "Avoid type parameters until you are about to write the exact same code multiple times"
