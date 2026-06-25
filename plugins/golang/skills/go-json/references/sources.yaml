@@ -1,0 +1,69 @@
+sources:
+  - name: "Go encoding/json package"
+    url: "https://pkg.go.dev/encoding/json"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Marshal — each exported struct field becomes a member of the object; only exported fields are encoded"
+      - "Struct tags — json:\"name\" format string with comma-separated options; name may be empty to set options only"
+      - "json:\"-\" — the field is always omitted; json:\"-,\" to keep a literal field named -"
+      - "string option — field stored as JSON inside a JSON-encoded string; string/float/int/bool only"
+      - "omitempty — omit if empty, defined as false, 0, a nil pointer, a nil interface value, and any array/slice/map/string of length zero"
+      - "omitzero — omit if zero per IsZero() bool method or the type's zero value; combined with omitempty omits on either"
+      - "Unmarshal into interface — stores bool/float64/string/[]any/map[string]any/nil"
+      - "Decoder/Encoder — read/write JSON values from/to a stream; NewDecoder/NewEncoder over io.Reader/io.Writer"
+      - "DisallowUnknownFields — Decoder returns an error on object keys not matching exported fields"
+      - "RawMessage — a raw encoded JSON value implementing Marshaler/Unmarshaler; delays decoding or precomputes encoding"
+
+  - name: "Go encoding/json#Number"
+    url: "https://pkg.go.dev/encoding/json#Number"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Number — represents a JSON number literal; String/Int64/Float64 methods"
+      - "Decoder.UseNumber — unmarshal a number into an interface value as a Number instead of as a float64 (avoids large-int precision loss)"
+
+  - name: "JSON and Go (blog)"
+    url: "https://go.dev/blog/json"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "The json package only accesses the exported fields of struct types; only exported fields appear in output"
+      - "Unmarshal field matching — tagged field, then exact name, then case-insensitive match"
+      - "Generic decode — default concrete types: bool, float64 for numbers, string, nil; objects/arrays as map[string]any / []any"
+      - "Streaming — Decoder and Encoder for reading/writing streams of JSON over HTTP, WebSockets, files"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "encoding/json omitzero — omit if zero; uses IsZero() bool if present, else the zero value; clearer/less error-prone than omitempty"
+      - "Unlike omitempty, omitzero omits zero-valued time.Time values (a common source of friction)"
+      - "If both omitempty and omitzero are specified, the field is omitted if either empty or zero"
+
+  - name: "Experimental JSON in Go 1.25 (jsonv2 blog)"
+    url: "https://go.dev/blog/jsonv2-exp"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Enabled with GOEXPERIMENT=jsonv2 or the goexperiment.jsonv2 build tag; not visible by default"
+      - "The nature of an experiment is that the API is unstable and may change in the future"
+      - "v1 marshals nil slices/maps as null; v2 marshals them as empty array/object by default"
+      - "v2 uses a case-sensitive match from JSON member name to Go field; v1 is case-insensitive"
+      - "v1 accepts invalid UTF-8 and duplicate names; v2 rejects them by default"
+
+  - name: "Go encoding/json/v2 package"
+    url: "https://pkg.go.dev/encoding/json/v2"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "This package is experimental, not subject to the Go 1 compatibility promise; only exists when building with GOEXPERIMENT=jsonv2"
+      - "Behavioral differences vs v1 — invalid UTF-8 rejected, duplicate names rejected, case-sensitive name matching"
+
+  - name: "Go Code Review Comments"
+    url: "https://go.dev/wiki/CodeReviewComments"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Handle Errors — do not discard errors using _ variables; the Unmarshal error must be checked"
