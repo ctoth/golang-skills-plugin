@@ -1,0 +1,63 @@
+sources:
+  - name: "Effective Go"
+    url: "https://go.dev/doc/effective_go#data"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Data / Allocation with new — the zero value of each type can be used without further initialization; a user can create one with new and get right to work"
+      - "Data — bytes.Buffer zero value is an empty buffer ready to use; sync.Mutex has no constructor, its zero value is an unlocked mutex; the zero-value-is-useful property works transitively (SyncedBuffer)"
+      - "Allocation with new — new(T) allocates zeroed storage and returns *T, a pointer to a newly allocated zero value; Go 1.26: new also accepts a value expression, e.g. new(int64(300))"
+      - "Composite literals — new(File) and &File{} are equivalent; labeling elements as field:value lets initializers appear in any order with missing ones left as zero values"
+      - "Allocation with make — make creates slices, maps, and channels only and returns an initialized (not zeroed) value of type T (not *T); new([]int) returns a pointer to a nil slice value"
+      - "Constants — enumerated constants are created using the iota enumerator; iota can be part of an expression (1 << (10 * iota)); _ ignores the first value"
+      - "Maps — assignment to a nil map entry is a runtime error"
+
+  - name: "Go Specification — Iota and Constant declarations"
+    url: "https://go.dev/ref/spec#Iota"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Iota — the predeclared identifier iota represents successive untyped integer constants; its value is the index of the respective ConstSpec, starting at zero"
+      - "Iota — multiple uses of iota in the same ConstSpec all have the same value; 1 << iota for bit flags; _,_ to skip a slot"
+      - "Constant declarations — omitting the expression list repeats the previous list and its type; const block example (Sunday = iota ...)"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "Make the zero value useful — design types so the zero value needs no constructor"
+      - "Clear is better than clever — avoid needless construction machinery"
+
+  - name: "Google Go Style Guide — Decisions"
+    url: "https://google.github.io/styleguide/go/decisions"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Field names — struct literals must specify field names for types defined outside the current package; position and full field set are not part of a struct's public API; csv.Reader keyed-literal example"
+      - "Zero-value fields — zero-value fields may be omitted from struct literals when clarity is not lost; well-designed APIs employ zero-value construction"
+      - "Global variables (Flags) — prefer explicit function arguments or struct field assignment, or much less frequently and under the strictest of scrutiny exported global variables"
+
+  - name: "Google Go Style Guide — Best Practices"
+    url: "https://google.github.io/styleguide/go/best-practices#vardeclzero"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Declaring variables with zero values — a lock or uncopyable field as a value type takes advantage of zero-value initialization; the containing type must then be passed via pointer and methods take pointer receivers (Counter with sync.Mutex value field; NewCounter uses new(Counter))"
+
+  - name: "Uber Go Style Guide"
+    url: "https://github.com/uber-go/guide/blob/master/style.md"
+    type: style-guide
+    accessed: "2026-06-25"
+    sections_used:
+      - "Functional Options — declare an opaque Option type that records info in an internal struct; accept a variadic of options; use for optional args in constructors/public APIs you foresee expanding, especially with three or more arguments; Option interface with apply(*options)"
+      - "Start Enums at One — since variables have a 0 default value, usually start enums on a non-zero value (Add Operation = iota + 1); exception: start at zero when the zero value is the desirable default (LogToStdout)"
+      - "Avoid Mutable Globals — avoid mutating global variables, opting for dependency injection; signer struct holding now func() time.Time instead of a package-level var"
+
+  - name: "stringer (golang.org/x/tools/cmd/stringer)"
+    url: "https://pkg.go.dev/golang.org/x/tools/cmd/stringer"
+    type: tool-documentation
+    accessed: "2026-06-25"
+    sections_used:
+      - "Stringer is a tool to automate the creation of methods that satisfy the fmt.Stringer interface; given an integer type T with constants it generates func (t T) String() string"
+      - "Typical usage with go generate: //go:generate stringer -type=Pill; produces pill_string.go translating constant values to their names"
