@@ -1,0 +1,103 @@
+sources:
+  - name: "Go Slices: usage and internals"
+    url: "https://go.dev/blog/slices-intro"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "A slice is a descriptor of an array segment. It consists of a pointer to the array, the length of the segment, and its capacity (the maximum length of the segment)"
+      - "The length is the number of elements referred to by the slice. The capacity is the number of elements in the underlying array"
+      - "Slicing does not copy the slice's data. It creates a new slice value that points to the original array ... modifying the elements of a re-slice modifies the elements of the original slice"
+      - "re-slicing a slice doesn't make a copy of the underlying array. The full array will be kept in memory until it is no longer referenced. Occasionally this can cause the program to hold all the data in memory when only a small piece of it is needed"
+      - "The copy function supports copying between slices of different lengths (it will copy only up to the smaller number of elements) ... handling overlapping slices correctly"
+
+  - name: "Arrays, slices (and strings): The mechanics of 'append'"
+    url: "https://go.dev/blog/slices"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "A slice is a data structure describing a contiguous section of an array stored separately from the slice variable itself; the header stores length, capacity, and a pointer to the zeroth element"
+      - "Even though the slice header is passed by value, the header includes a pointer to elements of an array, so both ... describe the same array"
+      - "Notice the reallocation when the initial array of size 5 is filled up. Both the capacity and the address of the zeroth element change when the new array is allocated"
+      - "since the slice header is always updated by a call to append, you need to save the returned slice after the call"
+
+  - name: "slices package (standard library)"
+    url: "https://pkg.go.dev/slices"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Contains[S ~[]E, E comparable](s S, v E) bool — reports whether v is present in s"
+      - "Index[S ~[]E, E comparable](s S, v E) int — index of first occurrence, or -1"
+      - "Sort[S ~[]E, E cmp.Ordered](x S); SortFunc[S ~[]E, E any](x S, cmp func(a, b E) int) — cmp returns negative/positive/zero"
+      - "Clip removes unused capacity from the slice, returning s[:len(s):len(s)]. The result preserves the nilness of s"
+      - "Clone returns a copy of the slice. The elements are copied using assignment, so this is a shallow clone. The result preserves the nilness of s"
+      - "Delete removes the elements s[i:j] ... Delete zeroes the elements s[len(s)-(j-i):len(s)]"
+      - "Insert inserts the values v... into s at index i ... O(len(s) + len(v))"
+      - "Compact replaces consecutive runs of equal elements with a single copy ... like uniq"
+      - "Equal reports whether two slices are equal: the same length and all elements equal. Empty and nil slices are considered equal"
+      - "Max returns the maximal value in x. It panics if x is empty; Min similarly; BinarySearch requires the slice sorted in increasing order"
+
+  - name: "maps package (standard library)"
+    url: "https://pkg.go.dev/maps"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Keys[Map ~map[K]V, K comparable, V any](m Map) iter.Seq[K] — returns an iterator over keys; the iteration order is not specified and is not guaranteed to be the same from one call to the next (added go1.23.0)"
+      - "Values / All — iterators over values / key-value pairs (go1.23.0)"
+      - "Clone returns a copy of m. This is a shallow clone: the new keys and values are set using ordinary assignment"
+      - "Copy copies all key/value pairs in src adding them to dst; on key collision the dst value is overwritten"
+      - "Equal reports whether two maps contain the same key/value pairs. Values are compared using =="
+      - "DeleteFunc deletes any key/value pairs from m for which del returns true"
+
+  - name: "Go Spec — Map types"
+    url: "https://go.dev/ref/spec#Map_types"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The value of an uninitialized map is nil"
+      - "A nil map is equivalent to an empty map except that no elements may be added"
+      - "A new, empty map value is made using the built-in function make, which takes the map type and an optional capacity hint"
+
+  - name: "Go Spec — For statements (range)"
+    url: "https://go.dev/ref/spec#For_range"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "The iteration order over maps is not specified and is not guaranteed to be the same from one iteration to the next (cross-confirmed by maps.Keys doc: not specified, not guaranteed the same from one call to the next)"
+      - "The range expression's element is assigned to the iteration variable as in an assignment (a copy); mutating the range value variable does not modify the underlying slice element"
+      - "Deleting a map entry during range is permitted; an entry not yet reached that is deleted will not be produced"
+
+  - name: "builtin package (append, copy, make, clear, delete)"
+    url: "https://pkg.go.dev/builtin"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "append: If it has sufficient capacity, the destination is resliced to accommodate the new elements. If it does not, a new underlying array will be allocated. Append returns the updated slice ... necessary to store the result"
+      - "copy: copies elements from a source slice into a destination slice ... Copy returns the number of elements copied, which will be the minimum of len(src) and len(dst)"
+      - "make([]int, 0, 10) allocates an underlying array of size 10 and returns a slice of length 0 and capacity 10"
+      - "clear: For maps, clear deletes all entries, resulting in an empty map. For slices, clear sets all elements up to the length of the slice to the zero value of the respective element type. If t is nil, clear is a no-op"
+      - "delete: deletes the element with the specified key from the map. If m is nil or there is no such element, delete is a no-op"
+
+  - name: "Go Code Review Comments — Declaring Empty Slices"
+    url: "https://go.dev/wiki/CodeReviewComments#declaring-empty-slices"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "When declaring an empty slice, prefer var t []string over t := []string{} ... The former declares a nil slice value, while the latter is non-nil but zero-length. They are functionally equivalent ... but the nil slice is the preferred style"
+      - "there are limited circumstances where a non-nil but zero-length slice is preferred, such as when encoding JSON objects (a nil slice encodes to null, while []string{} encodes to the JSON array [])"
+
+  - name: "Google Go Style Guide — Decisions (Nil slices)"
+    url: "https://google.github.io/styleguide/go/decisions#nil-slices"
+    type: primary-source
+    accessed: "2026-06-25"
+    sections_used:
+      - "For most purposes, there is no functional difference between nil and the empty slice. Built-in functions like len and cap behave as expected on nil slices"
+      - "prefer the nil initialization to reduce the risk of bugs by callers; use len to check for emptiness, rather than == nil"
+      - "Do not create APIs that force their clients to make distinctions between nil and the empty slice"
+
+  - name: "Effective Go — Slices"
+    url: "https://go.dev/doc/effective_go#slices"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Slices hold references to an underlying array, and if you assign one slice to another, both refer to the same array"
+      - "The capacity of a slice ... the underlying array; reslicing and append semantics"
