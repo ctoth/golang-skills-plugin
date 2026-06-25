@@ -1,0 +1,120 @@
+sources:
+  - name: "cmd/vet"
+    url: "https://pkg.go.dev/cmd/vet"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Vet examines Go source code and reports suspicious constructs (Printf args not aligning with format string); finds errors not caught by the compilers"
+      - "How to run — `go vet` for the current dir, `go vet my/project/...` for a path"
+      - "Analyzer list and one-line descriptions — printf, copylocks, lostcancel, loopclosure, nilfunc, stringintconv, waitgroup, hostport, composites, errorsas, buildtag, structtag"
+      - "shadow is not in the default analyzer set"
+
+  - name: "gofmt (cmd/gofmt)"
+    url: "https://pkg.go.dev/cmd/gofmt"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "gofmt formats Go source; -l lists files whose formatting differs; -w writes result back"
+
+  - name: "go fmt your code (gofmt blog)"
+    url: "https://go.dev/blog/gofmt"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Gofmt is a tool that automatically formats Go source code"
+      - "Four benefits — easier to write / read / maintain (diffs show only real changes) / uncontroversial"
+      - "Machine-formatted code can be transformed mechanically without unrelated formatting noise in diffs"
+
+  - name: "gofumpt"
+    url: "https://github.com/mvdan/gofumpt"
+    type: documentation
+    accessed: "2026-06-25"
+    sections_used:
+      - "Enforce a stricter format than gofmt while being backwards compatible; gofumpt is happy with a subset of the formats gofmt is happy with"
+      - "Running gofmt after gofumpt should produce no changes; drop-in replacement; gofumpt -l -w ."
+
+  - name: "Staticcheck documentation"
+    url: "https://staticcheck.dev/docs/"
+    type: documentation
+    accessed: "2026-06-25"
+    sections_used:
+      - "A state of the art linter — finds bugs and performance issues, offers simplifications, enforces style rules"
+      - "Just run `staticcheck ./...` in addition to `go vet ./...`"
+      - "Focuses on checks that produce few to no false positives; trivial to adopt"
+
+  - name: "Staticcheck checks"
+    url: "https://staticcheck.dev/docs/checks/"
+    type: documentation
+    accessed: "2026-06-25"
+    sections_used:
+      - "SA (staticcheck) — checks concerned with the correctness of code"
+      - "S (simple) — checks concerned with simplifying code"
+      - "ST (stylecheck) — checks concerned with stylistic issues"
+      - "QF (quickfix) — refactorings used as part of gopls"
+
+  - name: "golangci-lint"
+    url: "https://golangci-lint.run/"
+    type: documentation
+    accessed: "2026-06-25"
+    sections_used:
+      - "A fast linters runner for Go — runs linters in parallel, uses caching, YAML configuration, includes over a hundred linters"
+      - "Run with `golangci-lint run`; configured via .golangci.yml"
+      - "linters.default values: standard / all / none / fast; default is standard (curate up, do not enable-all)"
+
+  - name: "Govulncheck: a tool for finding vulnerabilities (blog)"
+    url: "https://go.dev/blog/govulncheck"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Reduces noise by prioritizing vulnerabilities in functions that your code is actually calling"
+      - "Powered by the Go vulnerability database at https://vuln.go.dev"
+      - "Install with go install golang.org/x/vuln/cmd/govulncheck@latest; run govulncheck ./..."
+
+  - name: "govulncheck command"
+    url: "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Uses static analysis of source code or a binary's symbol table to narrow down reports to only those that could affect the application"
+      - "Exits successfully (0) if no vulnerabilities, unsuccessfully if there are"
+
+  - name: "cmd/go — Generate Go files"
+    url: "https://pkg.go.dev/cmd/go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "Generate runs commands described by directives within existing files; intent is to create or update Go source files"
+      - "Go generate is never run automatically by go build/test; it must be run explicitly"
+      - "Directive form //go:generate command argument... (no leading spaces, no space in //go)"
+
+  - name: "cmd/go — Build constraints"
+    url: "https://pkg.go.dev/cmd/go"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "A build constraint (build tag) is a condition under which a file should be included in the package; begins //go:build"
+      - "Must appear near the top before the package clause, followed by a blank line"
+      - "Satisfied tags include GOOS and GOARCH; it is an error for a file to have more than one //go:build line"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "go fix revamped as the home of Go's modernizers — push-button update to latest idioms and core library APIs"
+      - "//go:fix inline directives — source-level inliner for user API migrations"
+      - "go fix builds atop the same Go analysis framework as go vet; historical obsolete fixers removed"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: article
+    accessed: "2026-06-25"
+    sections_used:
+      - "Gofmt's style is no one's favorite, yet gofmt is everyone's favorite"
+
+  - name: "Data Race Detector"
+    url: "https://go.dev/doc/articles/race_detector"
+    type: specification
+    accessed: "2026-06-25"
+    sections_used:
+      - "go test -race instruments memory accesses and reports data races at runtime; use in tests/CI"
