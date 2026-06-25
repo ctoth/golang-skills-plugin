@@ -194,7 +194,19 @@ A failed lookup, bad input, or missing file is a value to return, not a process 
 
 ---
 
-## 10. Routing to Related Skills
+## 10. Who Suffers When Errors Are Mishandled
+
+A mishandled error never hurts the author at write time — it hurts someone later:
+
+- The **on-call engineer** staring at a `500` with a log line that reads only `error: EOF` — because the error was returned bare, with no `%w` context naming *which* call to *which* dependency failed. The wrap they didn't write is the breadcrumb trail they don't have at 3am.
+- The **teammate** who loses an afternoon to a bug whose root cause was a discarded `_ = json.Unmarshal(...)` three layers down: the malformed payload became a silent zero-value struct, and the failure surfaced somewhere unrelated. "Whatever you do, always check your errors!" ([Errors are values](https://go.dev/blog/errors-are-values)) is written for that teammate.
+- The **next maintainer** who can't tell whether `if err == ErrNotFound` is safe, because somewhere upstream a caller wrapped that sentinel with `%w` and the bare `==` now silently never matches — the bug §2 exists to prevent.
+
+Good error handling is empathy expressed in code: the context you add, the sentinel you expose with `errors.Is`, and the error you *don't* swallow are all gifts to whoever debugs this under load.
+
+---
+
+## 11. Routing to Related Skills
 
 - `go-idiomatic-discipline` — the policy root; this skill is the depth behind its "errors are values" floor.
 - `go-defer-panic-recover` — `defer` mechanics behind §8, and when `panic`/`recover` are legitimate.
@@ -205,7 +217,7 @@ A failed lookup, bad input, or missing file is a value to return, not a process 
 
 ---
 
-## 11. Reference Files
+## 12. Reference Files
 
 High-frequency error-handling anti-patterns in LLM-generated Go, each with wrong/right code and citations:
 
