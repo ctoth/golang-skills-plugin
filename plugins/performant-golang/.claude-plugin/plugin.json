@@ -1,0 +1,8 @@
+{
+  "name": "performant-golang",
+  "description": "34 deep Go performance skills — measure-first methodology, benchmarking statistics, pprof and execution tracing, escape analysis, inlining, allocator internals, GC tuning, struct layout and false sharing, SIMD, zero-copy I/O, lock contention, plus the human layer: production incidents, performance code review, budgets and lifecycle, and audience tradeoffs. The deep performance layer beneath go-performance.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Q"
+  }
+}

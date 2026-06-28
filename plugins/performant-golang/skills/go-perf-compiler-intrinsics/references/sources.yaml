@@ -1,0 +1,67 @@
+sources:
+  - name: "math/bits package documentation"
+    url: "https://pkg.go.dev/math/bits"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Package bits implements bit counting and manipulation functions for the predeclared unsigned integer types"
+      - "Functions in this package may be implemented directly by the compiler, for better performance. For those functions the code in this package will not be used. Which functions are implemented by the compiler depends on the architecture and the Go release"
+      - "Signatures: OnesCount{,8,16,32,64}, LeadingZeros{,8,16,32,64}, TrailingZeros{,8,16,32,64}, Len{,8,16,32,64}, RotateLeft{,8,16,32,64}, Reverse{,8,16,32,64}, ReverseBytes{,16,32,64}, Mul/Mul32/Mul64, Add/Add32/Add64, Sub/Sub32/Sub64, Div/Div32/Div64, Rem/Rem32/Rem64"
+
+  - name: "Go compiler intrinsics source (src/cmd/compile/internal/ssagen/intrinsics.go)"
+    url: "https://cs.opensource.google/go/go/+/master:src/cmd/compile/internal/ssagen/intrinsics.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "math/bits OnesCount8/16/32/64 lower to OpPopCount* (POPCNT); on amd64 direct only at GOAMD64>=v2, else a runtime X86HasPOPCNT feature-check branch with pure-Go fallback (L1105-1256)"
+      - "math/bits TrailingZeros8/16/32/64 lower to OpCtz* (TZCNT/BSF) (L934-985)"
+      - "math/bits Len8/16/32/64 lower to OpBitLen* (BSR); LeadingZeros 'is handled because it trivially calls Len' (L1010-1057)"
+      - "math/bits RotateLeft8/16/32/64 lower to OpRotateLeft* (ROL) (L1083-1103)"
+      - "math/bits Reverse* lower to OpBitRev* (RBIT on arm64) (L1058-1081); ReverseBytes* lower to OpBswap* / Bswap (BSWAP) (L986-1008)"
+      - "math/bits Mul64 -> OpMul64uhilo (MULQ, full 128-bit product) (L1258); Add64 -> OpAdd64carry (ADC, L1264); Sub64 -> OpSub64borrow (SBB, L1271); Div64 -> DIVQ with divide-by-zero/overflow panic check (L1277, amd64)"
+      - "math/big.mulWW aliased to math/bits.Mul64 (L1348)"
+      - "math.FMA emits a direct FMA at GOAMD64>=v3, else a runtime X86HasFMA feature check (L786)"
+      - "GOARM64 ,lse: atomics use single-instruction LDADD/SWP/CAS gated on cfg.goarm64.LSE (L403)"
+      - "GORISCV64 Zbb extension (goriscv64>=22) unlocks the direct POPCNT/CTZ lowering; otherwise a feature-check fallback (L220, L1170)"
+      - "sync/atomic Load*/Store*/Swap*/CompareAndSwap*/Add*/And*/Or* aliased to internal/runtime/atomic ops (LOCK-prefixed on amd64); 'Note: these are disabled by flag_race in findIntrinsic below' (L1296-1345)"
+
+  - name: "Go Minimum Requirements / Microarchitecture levels (Go Wiki)"
+    url: "https://go.dev/wiki/MinimumRequirements"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "GOAMD64 (Go 1.18+) levels: v1 baseline (all 64-bit x86); v2 adds POPCNT, SSE3, SSE4.1/4.2, SSSE3, CMPXCHG16B, LAHF/SAHF; v3 adds AVX, AVX2, BMI1, BMI2, LZCNT, MOVBE, FMA, F16C, OSXSAVE; v4 adds AVX512F/BW/CD/DQ/VL. Default GOAMD64=v1"
+      - "GOARM64 (Go 1.23+): v8.{0-9} and v9.{0-5}, default v8.0, with options ,lse and ,crypto"
+      - "GOARM: 5 (soft float), 6 (VFPv1), 7 (VFPv3); GORISCV64: rv64g baseline"
+
+  - name: "Go 1.17 Release blog (register-based calling convention)"
+    url: "https://go.dev/blog/go1.17"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "A new way of passing function arguments and results (register-based calling convention) has shown about a 5% performance improvement in Go programs and a reduction in binary sizes of around 2% for amd64 platforms; support for more platforms will come in future releases"
+
+  - name: "Profile-Guided Optimization in Go 1.21 (Go blog)"
+    url: "https://go.dev/blog/pgo"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Devirtualization converts indirect calls on interface values whose type can be determined statically into direct calls to the concrete method (which often enables inlining of the call)"
+      - "Inlining and devirtualization are the two PGO-driven optimizations available in Go 1.21, but as we've seen, these often unlock additional optimizations"
+      - "PGO-driven devirtualization adds a runtime type guard (if f, ok := r.(*os.File); ok { f.Read(b) } else { r.Read(b) }) for the concrete type that profiling shows is most likely"
+
+  - name: "Profile-guided optimization user guide (go.dev/doc/pgo)"
+    url: "https://go.dev/doc/pgo"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Store a pprof CPU profile named default.pgo in the main package directory; go build detects it automatically and enables PGO"
+      - "As of Go 1.22, building with PGO improves performance by around 2-14% for a representative set of Go programs"
+
+  - name: "Go Compiler Directives (cmd/compile)"
+    url: "https://pkg.go.dev/cmd/compile#hdr-Compiler_Directives"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "//go:registerparams marks a function whose arguments and results are passed using the register-based ABI (used for hand-written assembly opting into the convention)"
+      - "//go:noescape declares that an (assembly) function does not let any arguments escape"

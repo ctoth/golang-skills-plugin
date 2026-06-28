@@ -1,0 +1,83 @@
+# Source provenance for go-perf-buffered-io.
+# Every claim in SKILL.md and references/common-mistakes.md traces to one of these.
+
+sources:
+  - id: bufio
+    title: "bufio package"
+    url: https://pkg.go.dev/bufio
+    accessed: "2026-06-26"
+    type: official-go-stdlib-doc
+    supports:
+      - "bufio 'implements buffered I/O. It wraps an io.Reader or io.Writer object … but provides buffering and some help for textual I/O.'"
+      - "Writer.Flush 'writes any buffered data to the underlying io.Writer.'"
+      - "Writer defers errors: 'If an error occurs writing to a Writer, no more data will be accepted and all subsequent writes, and Writer.Flush, will return the error.'"
+      - "Scanner: default split function 'breaks the input into lines'."
+      - "Scan: 'Scanning stops unrecoverably at EOF, the first I/O error, or a token too large to fit in the Scanner.Buffer.'"
+      - "Scan returns false at end/error; Err() returns the error except io.EOF -> nil."
+      - "Scanner.Buffer 'sets the initial buffer to use when scanning and the maximum size of buffer that may be allocated during scanning.'"
+      - "NewReader/NewWriter use 'the default size'; NewReaderSize/NewWriterSize use 'at least the specified size' and reuse a sufficiently-large existing bufio object."
+
+  - id: bufio-constants
+    title: "bufio package constants — MaxScanTokenSize"
+    url: https://pkg.go.dev/bufio#pkg-constants
+    accessed: "2026-06-26"
+    type: official-go-stdlib-doc
+    supports:
+      - "MaxScanTokenSize = 64 * 1024 — 'the maximum size used to buffer a token unless the user provides an explicit buffer with Scanner.Buffer.'"
+
+  - id: bufio-variables
+    title: "bufio package variables — ErrTooLong"
+    url: https://pkg.go.dev/bufio#pkg-variables
+    accessed: "2026-06-26"
+    type: official-go-stdlib-doc
+    supports:
+      - "ErrTooLong = errors.New(\"bufio.Scanner: token too long\")."
+
+  - id: bufio-source
+    title: "Go source: src/bufio/bufio.go (defaultBufSize)"
+    url: https://cs.opensource.google/go/go/+/refs/tags/go1.25.0:src/bufio/bufio.go
+    accessed: "2026-06-26"
+    type: go-source
+    supports:
+      - "The default bufio buffer size is 4096 bytes (const defaultBufSize = 4096)."
+
+  - id: io
+    title: "io package"
+    url: https://pkg.go.dev/io
+    accessed: "2026-06-26"
+    type: official-go-stdlib-doc
+    supports:
+      - "io.Copy: 'If src implements WriterTo, the copy is implemented by calling src.WriteTo(dst). Otherwise, if dst implements ReaderFrom, the copy is implemented by calling dst.ReadFrom(src).'"
+      - "io.CopyBuffer 'is identical to Copy except that it stages through the provided buffer (if one is required) rather than allocating a temporary one. If buf is nil, one is allocated; otherwise if it has zero length, CopyBuffer panics.'"
+      - "io.CopyBuffer: 'If either src implements WriterTo or dst implements ReaderFrom, buf will not be used to perform the copy.'"
+      - "io.ReaderFrom.ReadFrom 'reads data from r until EOF or error'; 'The Copy function uses ReaderFrom if available.'"
+      - "io.WriterTo.WriteTo 'writes data to w until there's no more data to write or when an error occurs'; 'The Copy function uses WriterTo if available.'"
+      - "io.ReadAll 'reads from r until an error or EOF and returns the data it read.'"
+
+  - id: io-source
+    title: "Go source: src/io/io.go (internal copyBuffer size)"
+    url: https://cs.opensource.google/go/go/+/refs/tags/go1.25.0:src/io/io.go
+    accessed: "2026-06-26"
+    type: go-source
+    supports:
+      - "When neither WriterTo nor ReaderFrom applies, io.Copy allocates a 32 KiB internal buffer (size := 32 * 1024)."
+
+  - id: os
+    title: "os package"
+    url: https://pkg.go.dev/os
+    accessed: "2026-06-26"
+    type: official-go-stdlib-doc
+    supports:
+      - "os.ReadFile 'reads the named file and returns the contents. … Because ReadFile reads the whole file, it does not treat an EOF from Read as an error to be reported.'"
+      - "os.File.Write 'writes len(b) bytes from b to the File. … Write returns a non-nil error when n != len(b).'"
+      - "os.File.Read 'reads up to len(b) bytes from the File … At end of file, Read returns 0, io.EOF.'"
+      - "os.WriteFile 'requires multiple system calls to complete, a failure mid-operation can leave the file in a partially written state.'"
+
+routing_targets:
+  - go-perf-zerocopy-and-syscalls   # sendfile/splice, net.Buffers writev, mmap
+  - go-perf-strings-bytes-zerocopy  # building strings/bytes without copies
+  - go-perf-sync-pool               # pooling copy/scan buffers
+  - go-perf-benchmarking-statistics # proving a buffer-size change is real
+  - go-perf-methodology             # should-I-optimize judgment
+  - go-performance                  # measure-first overview (marketplace)
+  - go-strings-bytes-runes          # string/byte/rune correctness (marketplace)

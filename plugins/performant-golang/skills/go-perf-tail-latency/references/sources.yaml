@@ -1,0 +1,62 @@
+sources:
+  - name: "A Guide to the Go Garbage Collector (gc-guide)"
+    url: "https://go.dev/doc/gc-guide"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Latency section: the GC is not fully stop-the-world and does most of its work concurrently with the application, primarily to reduce application latencies"
+      - "Key takeaway: reducing GC frequency may also lead to latency improvements — from tuning parameters like increasing GOGC and/or the memory limit, and also from optimizations that cut allocation"
+      - "List of latency sources: (1) brief stop-the-world pauses at the mark↔sweep transition; (2) scheduling delays because the GC takes 25% of CPU resources when in the mark phase; (3) user goroutines assisting the GC in response to a high allocation rate; (4) pointer writes requiring additional work while the GC is in the mark phase; (5) running goroutines must be suspended for their roots to be scanned"
+      - "CPU profiling section: runtime.gcAssistAlloc is where goroutines yield some of their time to assist the GC with scanning and marking; >5% cumulative time there indicates the application is likely out-pacing the GC with respect to how fast it is allocating (mark assist)"
+      - "Latency is a product of the moment-to-moment execution of the program and not just an aggregation of costs"
+
+  - name: "runtime/metrics package"
+    url: "https://pkg.go.dev/runtime/metrics"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "/sched/latencies:seconds (unit seconds, Float64Histogram): Distribution of the time goroutines have spent in the scheduler in a runnable state before actually running. Bucket counts increase monotonically."
+      - "/gc/pauses:seconds is Deprecated — Prefer the identical /sched/pauses/total/gc:seconds"
+      - "/sync/mutex/wait/total:seconds: Approximate cumulative time goroutines have spent blocked on a sync.Mutex, sync.RWMutex, or runtime-internal lock; useful for identifying global changes in lock contention; collect a mutex or block profile for more detailed contention data"
+      - "Float64Histogram: Buckets are float64 boundaries in increasing order; Counts are uint64 weights for each bucket range [bucket[n], bucket[n+1])"
+      - "This package is similar to runtime.ReadMemStats and runtime/debug.ReadGCStats but significantly more general"
+
+  - name: "wrk2 (github.com/giltene/wrk2) — README, Gil Tene"
+    url: "https://github.com/giltene/wrk2"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Coordinated omission: since each connection only begins to send a request after receiving a response, high latency responses result in the load generator coordinating with the server to avoid measurement during high latency periods"
+      - "Fix: wrk2 combines constant throughput load generation with latency measurement that takes the intended constant throughput into account — it measures response latency from the time the transmission SHOULD have occurred according to the configured constant throughput, not from when transmission actually occurred; subsequent requests' true latency is appropriately reflected"
+      - "wrk2 takes a throughput argument (total requests per second) via --rate or -R (default 1000); it produces a constant throughput load"
+      - "wrk2 replaces wrk's individual request sample buffers with HdrHistograms for full (lossless) recording; accurate latency details to the high 9s (e.g. accurate 99.9999%'ile when run long enough)"
+    note: "wrk2's README is authored by Gil Tene and is the primary, citable text for the coordinated-omission definition and the open-loop/intended-start-time fix."
+
+  - name: "Gil Tene, How NOT to Measure Latency (talk)"
+    url: "https://www.youtube.com/watch?v=lJ8ydIuPFeU"
+    type: talk
+    accessed: "2026-06-26"
+    sections_used:
+      - "Coordinated omission: a closed-loop generator that waits for each response before sending omits the requests that should have been issued during a stall, hiding the worst latencies; report percentiles (p99/p999/p9999) not the mean; correct latency to the intended start time"
+    note: "Slide deck also mirrored at the InfoQ presentation page (https://www.infoq.com/presentations/latency-response-time/); the InfoQ page returned only navigation/metadata on fetch (no machine-readable transcript), so coordinated-omission wording is quoted from the wrk2 README above, which states the same definition in Gil Tene's words."
+
+  - name: "HdrHistogram"
+    url: "http://hdrhistogram.org/"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "A High Dynamic Range histogram with fixed precision and constant-time recording, designed for lossless capture of latency distributions so high quantiles (p99.9, p99.99) are exact rather than interpolated from a reservoir sample; histograms are additive (mergeable across instances/windows)"
+
+  - name: "Vegeta (HTTP load testing tool)"
+    url: "https://github.com/tsenart/vegeta"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "vegeta attack -rate=N is an open-loop, constant-rate load generator (it issues requests at a fixed rate independent of in-flight responses) and reports latency percentiles — avoids coordinated omission by construction"
+
+  - name: "go-perf-methodology (sibling skill, §8)"
+    url: "plugins/performant-golang/skills/go-perf-methodology/SKILL.md"
+    type: cross-reference
+    accessed: "2026-06-26"
+    sections_used:
+      - "§8 Tail Latency & Coordinated Omission introduces p99/p999, coordinated omission, intended-start-time correction (wrk2/Vegeta), /gc/pauses:seconds and /sched/latencies:seconds, and allocation-rate as the dominant tail lever; this skill is its depth peer"

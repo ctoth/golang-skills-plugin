@@ -1,0 +1,83 @@
+sources:
+  - name: "runtime — Environment Variables (GODEBUG knobs)"
+    url: "https://pkg.go.dev/runtime#hdr-Environment_Variables"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "gctrace=1 causes the garbage collector to emit a single line to standard error at each collection, summarizing the amount of memory collected and the length of the pause; the format is subject to change"
+      - "gctrace line format verbatim: 'gc # @#s #%: #+#+# ms clock, #+#/#/#+# ms cpu, #->#-># MB, # MB goal, # MB stacks, #MB globals, # P' with each field's meaning and its mapped runtime/metrics metric"
+      - "Phases are STW sweep termination, concurrent mark and scan, STW mark termination; mark/scan CPU broken into assist, background, idle; '(forced)' means a runtime.GC() call"
+      - "schedtrace=X emits one scheduler-state line every X ms; schedtrace=X with scheddetail=1 emits detailed multiline per-P/M/G state"
+      - "inittrace=1 emits one line per package with init work: 'init # @#ms, # ms clock, # bytes, # allocs'"
+      - "scavtrace=1 emits one scavenger line ~per GC cycle: work done, memory returned to the OS, physical memory utilization estimate"
+      - "madvdontneed=0 uses MADV_FREE instead of MADV_DONTNEED on Linux; RSS drops only under memory pressure"
+
+  - name: "runtime/metrics package"
+    url: "https://pkg.go.dev/runtime/metrics"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Provides a stable interface to access implementation-defined metrics exported by the Go runtime; similar to runtime.ReadMemStats and runtime/debug.ReadGCStats but significantly more general"
+      - "Metrics keyed by string Name with an embedded unit (/path:unit); the Kind for a given metric will not change"
+      - "Read(m []Sample) fills each Value in place; reuse the slice between calls; All() []Description lists every supported metric (Name, Description, Kind, Cumulative)"
+      - "Value.Kind() returns KindUint64, KindFloat64, KindFloat64Histogram, or KindBad; Float64Histogram has Buckets []float64 and Counts []uint64"
+      - "Preferred over runtime.ReadMemStats for new code"
+
+  - name: "src/runtime/metrics/description.go (Go 1.26 tree, commit 76d509e 2026-06-25)"
+    url: "https://github.com/golang/go/blob/master/src/runtime/metrics/description.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "/gc/heap/allocs:bytes — 'Cumulative sum of memory allocated to the heap by the application' (KindUint64, Cumulative)"
+      - "/gc/heap/allocs:objects, /gc/heap/live:bytes, /gc/heap/goal:bytes, /gc/gogc:percent, /gc/gomemlimit:bytes"
+      - "/gc/pauses:seconds — 'Deprecated. Prefer the identical /sched/pauses/total/gc:seconds.' (KindFloat64Histogram, Cumulative)"
+      - "/sched/pauses/total/gc:seconds (full GC STW pause) and /sched/pauses/stopping/gc:seconds (stop-only subset); /sched/pauses/*/other:seconds for non-GC STW"
+      - "/sched/latencies:seconds — distribution of time goroutines spent runnable before running (KindFloat64Histogram); /sched/goroutines:goroutines; /sched/gomaxprocs:threads"
+      - "/sync/mutex/wait/total:seconds — cumulative time blocked on a mutex; /memory/classes/total:bytes; /gc/scan/{heap,stack,globals}:bytes mirror gctrace fields"
+      - "init() inserts /godebug/non-default-behavior/<name>:events counters for each non-opaque GODEBUG compatibility setting"
+
+  - name: "src/runtime/mstats.go — ReadMemStats stops the world"
+    url: "https://github.com/golang/go/blob/master/src/runtime/mstats.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "func ReadMemStats(m *MemStats) begins with 'stw := stopTheWorld(stwReadMemStats)' — it stops the world to take its snapshot"
+
+  - name: "runtime.ReadMemStats / MemStats"
+    url: "https://pkg.go.dev/runtime#ReadMemStats"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "ReadMemStats populates m with memory allocator statistics, up to date as of the call; MemStats is a single fixed struct of allocator statistics"
+
+  - name: "expvar package"
+    url: "https://pkg.go.dev/expvar"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Provides a standardized interface to public variables, exposed via HTTP at /debug/vars in JSON format; as of Go 1.22 the request must use GET; operations are atomic"
+      - "Importing the package registers an HTTP handler plus the variables cmdline (os.Args) and memstats (runtime.Memstats); often imported with import _ \"expvar\" for the side effect"
+      - "Publish(name, v Var) declares a named exported variable; NewInt(name) creates a 64-bit integer Var; Var requires a String() returning valid JSON"
+
+  - name: "GODEBUG — Go's backwards-compatibility mechanism"
+    url: "https://go.dev/doc/godebug"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "A GODEBUG setting is a key=value pair controlling part of a Go program; the GODEBUG env var holds a comma-separated list; unrecognized settings are ignored"
+      - "GODEBUG is the backwards-compatibility escape hatch: when code depends on buggy/insecure behavior, GODEBUG keeps the old behavior; defaults come from toolchain, go.mod/go.work godebug directive, or //go:debug directives"
+      - "Each compatibility GODEBUG setting has an associated runtime/metrics counter /godebug/non-default-behavior/<name>:events; settings maintained at least two years (four releases)"
+
+  - name: "src/internal/godebugs/table.go — containermaxprocs"
+    url: "https://github.com/golang/go/blob/master/src/internal/godebugs/table.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "{Name: \"containermaxprocs\", Package: \"runtime\", Changed: 25, Old: \"0\"} — compatibility toggle for the Go 1.25 container-aware GOMAXPROCS default"
+
+  - name: "Go 1.25 / 1.26 release context (version floors)"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Container-aware GOMAXPROCS is a Go 1.25 change gated by the containermaxprocs GODEBUG; Green Tea GC default in 1.26 shifts the gctrace/GC-metric baseline"

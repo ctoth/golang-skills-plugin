@@ -4,13 +4,18 @@
     "name": "Q"
   },
   "metadata": {
-    "description": "Agent skills for writing and improving idiomatic, modern Go code"
+    "description": "Agent skills for writing idiomatic, modern, and high-performance Go code"
   },
   "plugins": [
     {
       "name": "golang",
       "source": "./plugins/golang",
       "description": "Go code-quality skills — error handling, concurrency, interfaces, generics, testing, modules, and more"
+    },
+    {
+      "name": "performant-golang",
+      "source": "./plugins/performant-golang",
+      "description": "Deep Go performance skills — benchmarking statistics, pprof/tracing, escape analysis, inlining, allocator internals, GC tuning, struct layout, SIMD, zero-copy I/O, contention, and more"
     }
   ]
 }

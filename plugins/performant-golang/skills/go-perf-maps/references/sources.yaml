@@ -1,0 +1,69 @@
+sources:
+  - name: "Faster Go maps with Swiss Tables (Go blog)"
+    url: "https://go.dev/blog/swisstable"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Go 1.24 includes a completely new implementation of the built-in map type, based on the Swiss Table design"
+      - "In microbenchmarks, map operations are up to 60% faster than in Go 1.23 ... some edge cases do regress compared to Go 1.23"
+      - "Overall, in full application benchmarks, we found a geometric mean CPU time improvement of around 1.5%"
+      - "We break the array into logical groups of 8 slots each; each group has a 64-bit control word; each byte denotes whether the slot is empty, deleted, or in use, and for used slots holds the lower 7 bits of the hash (h2)"
+      - "Comparing all 8 7-bit hashes against the input hash in parallel — a single SIMD-style operation, effectively 8 steps of probing at once"
+      - "Each map consists of one or more independent tables; an individual table stores a maximum of 1024 entries; growing one table is bounded and does not affect the others (incremental growth via extendible hashing)"
+      - "A higher maximum load factor lowers the average memory footprint compared to prior maps"
+      - "It's very easy for lookup tables to be far away in memory (cache locality argument for small-N alternatives)"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "A new builtin map implementation based on Swiss Tables ... these improvements decreased CPU overheads by 2-3% on average across a suite of representative benchmarks"
+      - "The new builtin map implementation ... may be disabled by setting GOEXPERIMENT=noswissmap at build time"
+
+  - name: "Go builtin: clear"
+    url: "https://pkg.go.dev/builtin#clear"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "For maps, clear deletes all entries, resulting in an empty map"
+      - "If the argument is nil, clear is a no-op"
+      - "Added in Go 1.21"
+
+  - name: "Go runtime maps implementation (Swiss Tables source)"
+    url: "https://github.com/golang/go/tree/master/src/internal/runtime/maps"
+    type: source
+    accessed: "2026-06-26"
+    notes: "Read locally from the Go tree at ~/src/go (commit 76d509e9, 2026-06-25)."
+    sections_used:
+      - "map.go header: Group = abi.MapGroupSlots (8) slots plus a control word; H1 = upper 57 bits, H2 = lower 7 bits of hash; control word lets all 8 slots be matched in parallel"
+      - "map.go header: Deletion uses a tombstone in a full group; tombstones are only completely cleared during grow"
+      - "map.go header: incremental growth — the map splits contents across multiple tables (extendible hashing directory); a single grow is bounded"
+      - "map.go NewMap: with a hint, sets initial capacity to hold hint entries without growing in the average case; targetCapacity = (hint * abi.MapGroupSlots) / maxAvgGroupLoad; hint <= 8 needs no extra capacity"
+      - "map.go Clear (implements clear(m)): empties every table, sets used = 0, but leaves the directory allocated — marked '// TODO: shrink directory?' (maps never shrink)"
+      - "map.go Delete: tracks/clears pointers in key and elem slots (typ.Key.Pointers(), IndirectKey/IndirectElem) — evidence the GC scans pointer-containing map storage"
+      - "table.go: const maxTableCapacity = 1024 (a single table splits beyond this)"
+      - "group.go: const maxAvgGroupLoad = 7 (of 8 slots per group, ~87.5% maximum load factor)"
+      - "runtime_fast32.go / runtime_fast64.go / runtime_faststr.go: specialized fast paths for int32/int64/string keys"
+      - "runtime_faststr.go: a quick equality test is used only for keys longer than 64 bytes because string hashing and equality might be expensive"
+
+  - name: "golang/go#20135 — runtime: shrink map as elements are deleted"
+    url: "https://github.com/golang/go/issues/20135"
+    type: issue
+    accessed: "2026-06-26"
+    sections_used:
+      - "Open issue: removing elements from a map does not free the allocated memory; a multi-million-entry map stays resident after deletes and can OOM — the authoritative statement that Go maps never shrink"
+
+  - name: "Go spec — Size and alignment guarantees"
+    url: "https://go.dev/ref/spec#Size_and_alignment_guarantees"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "A struct or array type has size zero if it contains no fields (or elements) with a size greater than zero — so struct{} is zero-width and map[K]struct{} stores no value bytes"
+
+  - name: "dgryski/go-perfbook"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Choose the right data structure: for small N a contiguous slice scan (cache-friendly, no hashing) or a sorted slice + binary search can beat a map; lookup tables far away in memory hurt"

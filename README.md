@@ -1,16 +1,20 @@
 # golang-skills
 
-A Claude Code plugin: 25 agent skills for writing and reviewing idiomatic, modern Go (1.21–1.26).
+A Claude Code marketplace with two plugins of agent skills for Go:
 
-Each skill is a focused guide on one area of Go — error handling, concurrency, interfaces, generics, testing, modules, and so on. Skills auto-invoke when you write or edit the relevant code, and you can call any of them by name. They cite primary sources (the Go blog, spec, package docs) and call out the specific traps older training data still emits.
+- **`golang`** — 25 skills for writing and reviewing idiomatic, modern Go (1.21–1.26).
+- **`performant-golang`** — 34 deep performance-engineering skills, the layer beneath `go-performance`.
+
+Each skill is a focused guide on one area. Skills auto-invoke when you write or edit the relevant code, and you can call any of them by name. They cite primary sources (the Go blog, spec, package docs) and call out the specific traps older training data still emits.
 
 ## Install
 
-This repo is a Claude Code marketplace. Add it, then install the plugin:
+This repo is a Claude Code marketplace. Add it, then install whichever plugin you want:
 
 ```
 /plugin marketplace add ctoth/golang-skills-plugin
 /plugin install golang@golang-skills-marketplace
+/plugin install performant-golang@golang-skills-marketplace
 ```
 
 Or point at a local clone:
@@ -21,7 +25,7 @@ Or point at a local clone:
 
 Skills work in Claude Code, Codex CLI, and Gemini CLI.
 
-## Skills
+## `golang` skills
 
 | Skill | Covers |
 |---|---|
@@ -51,17 +55,60 @@ Skills work in Claude Code, Codex CLI, and Gemini CLI.
 | `go-tooling-and-static-analysis` | The CI gate — `gofmt`, `go vet`, `staticcheck`, `golangci-lint`, `govulncheck`, `-race`. |
 | `go-version-feature-map` | Go 1.21→1.26 feature reference and modernization rules keyed to the module's `go` directive. |
 
+## `performant-golang` skills
+
+The deep performance-engineering layer. `go-performance` in the `golang` plugin is the measure-first entry point; these 34 skills are the depth beneath it.
+
+| Skill | Covers |
+|---|---|
+| `go-perf-methodology` | Measure-first discipline at depth — the tool-selection matrix, when to profile vs benchmark vs trace. |
+| `go-perf-benchmarking-statistics` | Trustworthy measurement — `-count`≥10, `benchstat` significance, controlling noise. |
+| `go-perf-pprof-profiling` | The full pprof workflow — CPU/heap from benchmarks and `net/http/pprof`, `top`/`list`/`web`. |
+| `go-perf-execution-tracer` | `runtime/trace` at depth — regions, tasks, logs; reading the trace viewer. |
+| `go-perf-block-mutex-profiles` | Contention diagnosis — block, mutex, and goroutine profiles (and why they're off by default). |
+| `go-perf-godebug-and-metrics` | Runtime observability — `GODEBUG` trace knobs (gctrace, schedtrace) and `runtime/metrics`. |
+| `go-perf-os-tooling` | OS-level tooling — Linux `perf stat`/`record`, flame graphs, hardware counters. |
+| `go-perf-escape-analysis` | Reading `-gcflags=-m` to keep values on the stack. |
+| `go-perf-inlining` | What the inliner does, the cost budget, and how to keep hot functions inlinable. |
+| `go-perf-bounds-check-elimination` | How the SSA BCE pass works and how to write index code it can prove safe. |
+| `go-perf-compiler-intrinsics` | `math/bits` intrinsics and microarchitecture tuning. |
+| `go-perf-simd` | Vectorization via hand-written Plan 9 assembly; when it's worth it. |
+| `go-perf-allocator-internals` | Size classes, the tiny allocator, rounding waste. |
+| `go-perf-gc-tuning` | `GOGC` vs `GOMEMLIMIT`, the off+limit pattern, thrashing. |
+| `go-perf-sync-pool` | `sync.Pool` as a GC-pressure reliever — per-P pools, the victim cache. |
+| `go-perf-struct-layout` | Field alignment, padding, and ordering to shrink struct size. |
+| `go-perf-false-sharing` | Cache-line contention across cores and how to pad it away. |
+| `go-perf-data-oriented-layout` | Struct-of-Arrays vs Array-of-Structs and when SoA wins. |
+| `go-perf-slices` | `growslice` factors, preallocation, avoiding hidden reallocation. |
+| `go-perf-maps` | Swiss Tables (1.24), preallocation, map performance. |
+| `go-perf-strings-bytes-zerocopy` | `strings.Builder`, `strconv.Append*`, avoiding `[]byte`↔`string` copies. |
+| `go-perf-encoding-json` | Reflection/allocation cost, pooled Encoder/Decoder, faster JSON. |
+| `go-perf-buffered-io` | `bufio` to batch small reads/writes into few large syscalls. |
+| `go-perf-zerocopy-and-syscalls` | `io.Copy` → `sendfile`/`splice`, reducing syscalls. |
+| `go-perf-goroutines-scheduler` | Stack cost, the G-M-P model, work-stealing. |
+| `go-perf-worker-pools-throughput` | Bounded fan-out vs goroutine-per-item, pool sizing. |
+| `go-perf-atomics-vs-locks` | When typed `sync/atomic` beats a mutex, and when it doesn't. |
+| `go-perf-contention-and-sharding` | Lock striping by hash; shard count and padding. |
+| `go-perf-tail-latency` | p99/p999 over the mean; coordinated omission, open-loop load. |
+| `go-perf-pgo` | Profile-Guided Optimization with a representative production profile. |
+| `go-perf-code-review` | Reviewing Go for performance — free wins vs premature pessimization. |
+| `go-perf-budgets-and-lifecycle` | Where perf work belongs in the lifecycle; keeping it from rotting. |
+| `go-perf-production-incidents` | Diagnosing a live incident — OOMKill, GC death-spiral, CPU pegged. |
+| `go-perf-audience-and-tradeoffs` | Framing a perf decision by audience — library author vs service owner. |
+
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   marketplace manifest
-plugins/golang/
-  .claude-plugin/plugin.json      plugin manifest
-  skills/<skill-name>/
-    SKILL.md                      the guide (frontmatter + body)
-    references/
-      common-mistakes.md          worked wrong/right examples
-      sources.yaml                cited primary sources
+.claude-plugin/marketplace.json   marketplace manifest (lists both plugins)
+plugins/
+  golang/
+    .claude-plugin/plugin.json    plugin manifest
+    skills/<skill-name>/
+      SKILL.md                    the guide (frontmatter + body)
+      references/
+        common-mistakes.md        worked wrong/right examples
+        sources.yaml              cited primary sources
+  performant-golang/              same structure
 ```
 
 `reports/` holds the research and planning notes the skills were built from.

@@ -1,0 +1,89 @@
+# Source provenance for go-perf-false-sharing.
+# Every claim in SKILL.md and common-mistakes.md traces to one of these.
+# accessed: ISO date the source was read for this skill.
+
+sources:
+  - id: xsys-cpu-cachelinepad
+    title: "golang.org/x/sys/cpu — CacheLinePad type"
+    url: https://pkg.go.dev/golang.org/x/sys/cpu#CacheLinePad
+    accessed: "2026-06-26"
+    backs:
+      - "Public, importable padding type: `type CacheLinePad struct{ _ [cacheLineSize]byte }`."
+      - "Doc: 'CacheLinePad is used to pad structs to avoid false sharing.'"
+      - "The package to import (golang.org/x/sys/cpu), not internal/cpu which is not importable."
+
+  - id: xsys-cpu-source
+    title: "golang/sys — cpu/cpu.go and cpu/cpu_x86.go (public package source)"
+    url: https://github.com/golang/sys/blob/master/cpu/cpu.go
+    accessed: "2026-06-26"
+    backs:
+      - "`type CacheLinePad struct{ _ [cacheLineSize]byte }` (cpu/cpu.go)."
+      - "`const cacheLineSize = 64` for x86/amd64 (cpu/cpu_x86.go)."
+
+  - id: go-internal-cpu
+    title: "Go runtime — src/internal/cpu/cpu.go (CacheLinePad / CacheLineSize)"
+    url: https://github.com/golang/go/blob/master/src/internal/cpu/cpu.go
+    accessed: "2026-06-26"
+    backs:
+      - "'CacheLinePad is used to pad structs to avoid false sharing.' (lines 11-12)."
+      - "'There is currently no runtime detection of the real cache line size so we use the constant per GOARCH CacheLinePadSize as an approximation.' (lines 14-17)."
+      - "X86/ARM64/etc feature structs are themselves padded with CacheLinePad."
+
+  - id: go-internal-cpu-perarch
+    title: "Go runtime — src/internal/cpu/cpu_*.go (per-GOARCH CacheLinePadSize)"
+    url: https://github.com/golang/go/tree/master/src/internal/cpu
+    accessed: "2026-06-26"
+    backs:
+      - "amd64/386 (cpu_x86.go) = 64; wasm (cpu_wasm.go) = 64; riscv64 = 64; loong64 = 64."
+      - "arm64 (cpu_arm64.go) = 128; ppc64/ppc64le (cpu_ppc64x.go) = 128."
+      - "s390x (cpu_s390x.go) = 256."
+      - "arm = 32; mips/mipsle (cpu_mips.go) = 32; mips64x = 32."
+
+  - id: go-sync-pool
+    title: "Go runtime — src/sync/pool.go (poolLocal padding)"
+    url: https://github.com/golang/go/blob/master/src/sync/pool.go
+    accessed: "2026-06-26"
+    backs:
+      - "poolLocal pads its per-P state: `pad [128 - unsafe.Sizeof(poolLocalInternal{})%128]byte`."
+      - "'Prevents false sharing on widespread platforms with 128 mod (cache line size) = 0.'"
+      - "The modulo-fill pattern: pad exactly the remainder of the line, not a whole extra line."
+      - "Padding to 128 is safe on every arch because 128 is a multiple of each platform's line size."
+
+  - id: go-runtime-mgc
+    title: "Go runtime — src/runtime/mgc.go (GC workType cache-line padding)"
+    url: https://github.com/golang/go/blob/master/src/runtime/mgc.go
+    accessed: "2026-06-26"
+    backs:
+      - "`_ cpu.CacheLinePad // prevents false-sharing between full and empty` (workType struct)."
+      - "Separator-field form: a whole CacheLinePad between two independently-written fields."
+
+  - id: go-runtime-mheap
+    title: "Go runtime — src/runtime/mheap.go (mcentral per-lock cache line)"
+    url: https://github.com/golang/go/blob/master/src/runtime/mheap.go
+    accessed: "2026-06-26"
+    backs:
+      - "'the padding makes sure that the mcentrals are spaced CacheLinePadSize bytes apart, so that each mcentral.lock gets its own cache line.'"
+      - "`pad [(cpu.CacheLinePadSize - unsafe.Sizeof(mcentral{})%cpu.CacheLinePadSize) % cpu.CacheLinePadSize]byte`."
+
+  - id: go-runtime-runtime2
+    title: "Go runtime — src/runtime/runtime2.go (per-P padding removed)"
+    url: https://github.com/golang/go/blob/master/src/runtime/runtime2.go
+    accessed: "2026-06-26"
+    backs:
+      - "'Padding is no longer needed. False sharing is now not a worry because p is large enough that its size class is an integer multiple of the cache line size (for any of our architectures).'"
+      - "When NOT to pad: the allocator's size class can already start each instance on a line boundary."
+
+  - id: wikipedia-false-sharing
+    title: "False sharing (cache coherence background)"
+    url: https://en.wikipedia.org/wiki/False_sharing
+    accessed: "2026-06-26"
+    backs:
+      - "Mechanism: distinct variables on one cache line cause coherence-protocol ping-pong between cores despite no logical sharing."
+
+  - id: go-perfbook
+    title: "dgryski/go-perfbook (community perf reference)"
+    url: https://github.com/dgryski/go-perfbook
+    accessed: "2026-06-26"
+    backs:
+      - "False sharing as a recognised Go performance pitfall; pad hot per-core fields to a cache line."
+      - "A single-goroutine microbenchmark cannot reveal contention/false sharing seen only under GOMAXPROCS load."

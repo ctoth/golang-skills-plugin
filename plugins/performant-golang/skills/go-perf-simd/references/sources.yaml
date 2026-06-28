@@ -1,0 +1,116 @@
+# Source provenance for go-perf-simd
+# Every claim in SKILL.md and common-mistakes.md traces to one of these.
+# accessed: all entries verified on 2026-06-26
+
+sources:
+  - id: go126-release-notes
+    title: "Go 1.26 Release Notes"
+    url: https://go.dev/doc/go1.26
+    accessed: "2026-06-26"
+    supports:
+      - "Experimental simd package, import path simd/archsimd, enabled by GOEXPERIMENT=simd at build time."
+      - "Currently available on the amd64 architecture only."
+      - "Supports 128-bit, 256-bit, and 512-bit vector types (e.g. Int8x16, Float64x8); ops like Int8x16.Add."
+      - "'The API is not yet considered stable.'"
+      - "'the API [is] intentionally architecture-specific and thus non-portable. In addition, we plan to develop a high-level portable SIMD package in the future.'"
+      - "Build with GOEXPERIMENT=simd go build ./..."
+    notes: >
+      Triple-confirmed import path simd/archsimd (release notes, proposal #73787,
+      rename issue #76473, pkg.go.dev). amd64-only and API-instability are direct quotes.
+
+  - id: simd-proposal-73787
+    title: "proposal: simd/archsimd: architecture-specific SIMD intrinsics under a GOEXPERIMENT (golang/go#73787)"
+    url: https://github.com/golang/go/issues/73787
+    accessed: "2026-06-26"
+    supports:
+      - "Proposal-Accepted; AMD64 implementation available in Go 1.26."
+      - "Vector type naming scheme: ElemTypeWxN (Uint32x4, Float64x8, Int8x16, ...)."
+      - "Initial focus AMD64; other architectures (arm64, wasm, SVE) noted as FUTURE plans."
+    notes: >
+      [VERIFY] Any claim about non-amd64 architectures or a portable SIMD package
+      is a stated future plan, NOT shipped in Go 1.26. A secondary source claimed
+      'Go 1.27 portable SIMD' — beyond knowledge cutoff and not asserted in this skill.
+
+  - id: simd-rename-76473
+    title: "simd: rename low-level SIMD package to simd/archsimd (GOEXPERIMENT) (golang/go#76473)"
+    url: https://github.com/golang/go/issues/76473
+    accessed: "2026-06-26"
+    supports:
+      - "The package was renamed from `simd` to `simd/archsimd` during development — evidence the API is unstable."
+
+  - id: archsimd-pkg
+    title: "archsimd package - simd/archsimd - Go Packages"
+    url: https://pkg.go.dev/simd/archsimd
+    accessed: "2026-06-26"
+    supports:
+      - "Low-level package exposing architecture-specific SIMD operations; AMD64."
+      - "'experimental, and not subject to the Go 1 compatibility promise.'"
+      - "'only exists when building with the GOEXPERIMENT=simd environment variable set.'"
+      - "Vector types are structs (Int8x16 ... Int8x64, Float64x2 ... Float64x8); methods Add/Sub/Mul, Load/Store, And/Or/Xor, MulAdd, Sqrt, etc."
+    notes: >
+      [VERIFY] Exact constructor/method names (e.g. LoadInt8x16) against the installed
+      toolchain — the surface is changing. The illustrative code in SKILL.md §6 is
+      marked [VERIFY] for this reason.
+
+  - id: avo
+    title: "mmcloughlin/avo — Generate x86 Assembly with Go"
+    url: https://github.com/mmcloughlin/avo
+    accessed: "2026-06-26"
+    supports:
+      - "'Generate x86 Assembly with Go.'"
+      - "'avo makes high-performance Go assembly easier to write, review and maintain' via a Go program that emits the .s file, with automatic register allocation and argument handling."
+
+  - id: go-asm
+    title: "A Quick Guide to Go's Assembler (Plan 9 assembly)"
+    url: https://go.dev/doc/asm
+    accessed: "2026-06-26"
+    supports:
+      - "'Assembly functions should always be given Go prototypes ... to let go vet check that the offsets being used to access them are correct.'"
+      - ".s files; go build emits go_asm.h for packages with assembly."
+      - "Architecture-specific instruction definitions live under src/cmd/internal/obj/<arch>."
+
+  - id: cmd-compile-directives
+    title: "cmd/compile — Compiler Directives (//go:noescape)"
+    url: https://pkg.go.dev/cmd/compile
+    accessed: "2026-06-26"
+    supports:
+      - "'The //go:noescape directive must be followed by a function declaration without a body ... It specifies that the function does not allow any of the pointers passed as arguments to escape into the heap or into the values returned from the function.'"
+      - "Used by the compiler's escape analysis of Go code calling the function — i.e. the compiler trusts the promise."
+
+  - id: bytealg-indexbyte-native
+    title: "src/internal/bytealg/indexbyte_native.go (Go stub + go:build + //go:noescape)"
+    url: https://github.com/golang/go/blob/master/src/internal/bytealg/indexbyte_native.go
+    accessed: "2026-06-26"
+    supports:
+      - "Stdlib pattern: //go:build constraint selecting architectures, //go:noescape func IndexByte(b []byte, c byte) int stub with no body."
+      - "bytes.IndexByte / strings dispatch to internal/bytealg."
+    notes: >
+      Verified via local sparse clone of golang/go (depth 1, blobless) on 2026-06-26.
+      count_native.go shows the same pattern plus a pure-Go countGeneric fallback.
+
+  - id: bytealg-indexbyte-amd64
+    title: "src/internal/bytealg/indexbyte_amd64.s (hand-written SSE2 SIMD)"
+    url: https://github.com/golang/go/blob/master/src/internal/bytealg/indexbyte_amd64.s
+    accessed: "2026-06-26"
+    supports:
+      - "Real stdlib SIMD assembly: MOVOU (DI),X1 ; PCMPEQB X0,X1 ; PMOVMSKB X1,DX — a 16-byte vector compare per iteration in an XMM register."
+      - "Evidence Go's stdlib uses hand-written SIMD asm because the compiler does not autovectorize."
+    notes: >
+      Instruction lines quoted from local sparse clone on 2026-06-26
+      (raw github/cs.opensource fetches were blocked; clone used instead).
+
+  - id: bytealg-tree
+    title: "src/internal/bytealg (per-GOARCH .s files)"
+    url: https://github.com/golang/go/tree/master/src/internal/bytealg
+    accessed: "2026-06-26"
+    supports:
+      - "Per-architecture maintenance surface: compare_amd64.s, compare_arm64.s, compare_ppc64x.s, count_amd64.s, index_amd64.s, indexbyte_386.s, ... one .s per GOARCH."
+    notes: "File list verified via local sparse clone on 2026-06-26."
+
+  - id: go-perfbook
+    title: "dgryski/go-perfbook"
+    url: https://github.com/dgryski/go-perfbook
+    accessed: "2026-06-26"
+    supports:
+      - "Order of optimization: algorithm/data structure first, Go-specific tweaks second, unsafe/assembly last."
+      - "Amdahl framing — optimize the path that dominates runtime."

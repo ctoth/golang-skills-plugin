@@ -1,0 +1,63 @@
+sources:
+  - name: "sync/atomic (pkg.go.dev)"
+    url: "https://pkg.go.dev/sync/atomic"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "The typed atomic types added in Go 1.19: Int32, Int64, Uint32, Uint64, Bool, Pointer[T], Value (each 'must not be copied after first use'; zero value ready)"
+      - "These functions require great care to be used correctly. Except for special, low-level applications, synchronization is better done with channels or the facilities of the sync package. Share memory by communicating; don't communicate by sharing memory."
+      - "AddInt64 ... Consider using the more ergonomic and less error-prone Int64.Add instead (particularly if you target 32-bit platforms; see the bugs section)."
+      - "atomic.Pointer[T] for read-mostly copy-on-write publication: one atomic Load on the read path, one Store to publish a fresh immutable value"
+
+  - name: "sync (pkg.go.dev) — Mutex and RWMutex"
+    url: "https://pkg.go.dev/sync"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "The zero value for a Mutex is an unlocked mutex."
+      - "A Mutex must not be copied after first use."
+      - "A RWMutex is a reader/writer mutual exclusion lock. The lock can be held by an arbitrary number of readers or a single writer."
+      - "If any goroutine calls RWMutex.Lock while the lock is already held by one or more readers, concurrent calls to RWMutex.RLock will block until the writer has acquired (and released) the lock, to ensure that the lock eventually becomes available to the writer. Note that this prohibits recursive read-locking."
+
+  - name: "Go source — src/internal/sync/mutex.go"
+    url: "https://github.com/golang/go/blob/master/src/internal/sync/mutex.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "Lock fast path is a single CAS: '// Fast path: grab unlocked mutex.' then atomic.CompareAndSwapInt32(&m.state, 0, mutexLocked)"
+      - "'// Slow path (outlined so that the fast path can be inlined)' — m.lockSlow() handles contention"
+      - "Fairness comment: Mutex has normal and starvation modes; a waiter starved >1ms (starvationThresholdNs = 1e6) flips to starvation mode where ownership is handed off directly; 'Normal mode has considerably better performance'; 'Starvation mode is important to prevent pathological cases of tail latency'"
+      - "Slow path spins then parks the goroutine on the semaphore (sema uint32) — the real lock cost appears only under contention"
+
+  - name: "Go source — src/sync/rwmutex.go"
+    url: "https://github.com/golang/go/blob/master/src/sync/rwmutex.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "RWMutex struct is heavier than Mutex: { w Mutex; writerSem uint32; readerSem uint32; readerCount atomic.Int32; readerWait atomic.Int32 }"
+      - "RLock does an atomic add on a shared counter: 'if rw.readerCount.Add(1) < 0 { ... runtime_SemacquireRWMutexR(&rw.readerSem, false, 0) }' — every reader writes the same readerCount word"
+      - "RLock comment: 'It should not be used for recursive read locking; a blocked Lock call excludes new readers from acquiring the lock.'"
+
+  - name: "golang/go issue #17973 — sync: RWMutex scales poorly with CPU count"
+    url: "https://github.com/golang/go/issues/17973"
+    type: issue
+    accessed: "2026-06-26"
+    sections_used:
+      - "Title: 'sync: RWMutex scales poorly with CPU count'"
+      - "RWMutex.R{Lock,Unlock} 'degrades by a factor of 8x as it saturates threads and cores, presumably due to cache contention on &rw.readerCount'"
+      - "Benchmark: ~72.6 ns/op single-threaded degrading to ~602 ns/op at 64 cores — more reader cores make the RWMutex slower for short read sections"
+
+  - name: "go-sync-primitives (sibling marketplace skill)"
+    url: "https://github.com/(golang-skills-plugin)/plugins/golang/skills/go-sync-primitives/SKILL.md"
+    type: skill
+    accessed: "2026-06-26"
+    sections_used:
+      - "Owns the correctness layer this skill routes to: no-copy/copylocks rule, 'prefer typed atomics over the free functions' (1.19), 'an atomic protects exactly one word' boundary, RWMutex/Mutex/sync.Map/sync.Pool correctness, 'RWMutex only when reads vastly dominate'"
+
+  - name: "dgryski/go-perfbook"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Channels and locks are not free; reach for the simplest correct primitive and let a profile justify anything more exotic"
+      - "Amdahl framing: a lock-free win on a cold path moves nothing and is paid for in fragility (the 'should I' gate lives in go-perf-methodology)"

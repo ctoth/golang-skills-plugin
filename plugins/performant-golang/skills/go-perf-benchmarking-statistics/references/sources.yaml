@@ -1,0 +1,65 @@
+sources:
+  - name: "benchstat (golang.org/x/perf/cmd/benchstat)"
+    url: "https://pkg.go.dev/golang.org/x/perf/cmd/benchstat"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Benchstat computes statistical summaries and A/B comparisons of Go benchmarks; input is the Go benchmark format, such as the output of 'go test -bench .'"
+      - "Each benchmark should be run at least 10 times to gather a statistically significant sample of results"
+      - "For each benchmark, benchstat computes the median and the 95% confidence interval for the median (the ± column)"
+      - "By default units use assume=nothing, so benchstat uses non-parametric statistics: median for summaries, and the Mann–Whitney U-test for A/B comparisons"
+      - "The p-value measures how likely it is that any differences were due to random chance (i.e., noise); ~ means no statistically significant difference detected (e.g. p=0.446)"
+      - "Uses an ɑ threshold of 0.05, so it is expected to show a difference 5% of the time even if there is none"
+      - "The last row shows the geometric mean of each column; proportional changes in the geomean reflect proportional changes in the benchmarks (ⁿ√2 for one benchmark doubling)"
+      - "Default grouping is -table .config -row .fullname -col .file; -col/-row/-table re-pivot the axes; -filter takes a boolean expression over keys; -ignore drops a key from grouping; .unit selects metric columns; sub-name keys come from key=value b.Run labels"
+
+  - name: "testing.B.SetBytes / ReportMetric / ReportAllocs (pkg.go.dev/testing)"
+    url: "https://pkg.go.dev/testing"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "SetBytes records the number of bytes processed in a single operation. If this is called, the benchmark will report ns/op and MB/s"
+      - "ReportMetric adds 'n unit' to the reported benchmark results. If the metric is per-iteration, the caller should divide by b.N, and by convention units should end in '/op'"
+      - "ReportMetric overrides any previously reported value for the same unit; it can override a framework metric such as allocs/op; setting 'ns/op' to 0 suppresses that built-in metric; it panics if unit is empty or contains whitespace"
+      - "ReportAllocs enables malloc statistics for this benchmark; equivalent to -test.benchmem but only for the calling benchmark function"
+      - "Benchmark output line: BenchmarkRandInt-8  68453040  17.8 ns/op means the loop body ran 68453040 times at 17.8 ns per loop"
+
+  - name: "aclements/perflock"
+    url: "https://github.com/aclements/perflock"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Perflock is a simple locking wrapper for running benchmarks on shared hosts; it acquires a system-wide lock while running command"
+      - "Exclusive mode is the default and prevents any other perflock'd command from running, serializing environment-sensitive benchmarks"
+      - "-governor (default 90%) sets CPU frequency to percent between the min and max while running command, pinning the clock below turbo; the governor is restored on release"
+      - "Install: go build ./cmd/perflock && sudo ./install.bash; start the daemon with sudo -b perflock -daemon; invoke as 'perflock -governor 90% <command>'"
+
+  - name: "Dave Cheney, How to Write Benchmarks in Go"
+    url: "https://dave.cheney.net/2013/06/30/how-to-write-benchmarks-in-go"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Use -run='^$' (a pattern matching no test) so unit tests don't run during the benchmark"
+      - "Save benchmark output to files and compare runs with a statistical tool rather than eyeballing a single ns/op number"
+
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Workflow step one: set performance goals and confirm you're not meeting them — the basis for turning a benchmark budget into a CI assertion"
+      - "Benchmark with representative, reproducible workloads; confirm significance with benchstat before claiming a win"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Container-aware GOMAXPROCS: on Linux the runtime considers the cgroup CPU bandwidth limit and defaults GOMAXPROCS to the lower limit, affecting the benchmark environment in containers"
+
+  - name: "Go benchmark data format (design 14313)"
+    url: "https://go.dev/design/14313-benchmark-format"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "The benchmark format benchstat parses: configuration key:value lines, then result lines of BenchmarkName, iteration count, and value-unit pairs (ns/op, B/op, allocs/op, MB/s, custom /op units)"

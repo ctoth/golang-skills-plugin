@@ -1,0 +1,110 @@
+# Source provenance for go-perf-escape-analysis.
+# Every claim in SKILL.md and references/common-mistakes.md traces to one of these.
+# Real -gcflags=-m output was captured by compiling sample programs with the
+# local Go toolchain (go1.26.0 windows/amd64) on the accessed date.
+
+sources:
+  - id: go-faq-stack-or-heap
+    title: "Go FAQ — How do I know whether a variable is allocated on the heap or the stack?"
+    url: https://go.dev/doc/faq#stack_or_heap
+    accessed: "2026-06-26"
+    publisher: "The Go Authors (go.dev)"
+    type: primary
+    supports:
+      - "Storage location is irrelevant to language semantics; matters only for efficiency."
+      - "Compiler allocates function-local variables in the stack frame when possible."
+      - "If the compiler cannot prove a variable is not referenced after return, it must heap-allocate it."
+      - "Address-taken variables are heap candidates; basic escape analysis can keep some on the stack."
+      - "A very large local may be stored on the heap rather than the stack."
+
+  - id: cmd-compile
+    title: "cmd/compile — command documentation (compiler flags)"
+    url: https://pkg.go.dev/cmd/compile
+    accessed: "2026-06-26"
+    publisher: "The Go Authors (pkg.go.dev)"
+    type: primary
+    supports:
+      - "-m: Print optimization decisions. Higher values or repetition produce more detail."
+      - "-l: Disable inlining."
+      - "leaking param is a parameter-flow optimization decision, distinct from escapes to heap."
+
+  - id: go-help-build
+    title: "cmd/go — Compile packages and dependencies (-gcflags '[pattern=]arg list')"
+    url: https://pkg.go.dev/cmd/go#hdr-Compile_packages_and_dependencies
+    accessed: "2026-06-26"
+    publisher: "The Go Authors (pkg.go.dev)"
+    type: primary
+    note: "Verified locally with `go help build` on go1.26.0."
+    supports:
+      - "-gcflags arg list may be preceded by a package pattern and '=' to restrict it to matching packages."
+      - "`go build -gcflags=-S fmt` affects only fmt; `all=-S` affects fmt and all its dependencies."
+
+  - id: compiler-optimizations-wiki
+    title: "Go Wiki — Compiler And Runtime Optimizations (escape analysis & inlining)"
+    url: https://go.dev/wiki/CompilerOptimizations
+    accessed: "2026-06-26"
+    publisher: "The Go Authors (go.dev wiki)"
+    type: primary
+    supports:
+      - "Use -gcflags -m to observe escape analysis and inlining decisions."
+      - "Anything assigned to an indirection (*p = ...) is considered escaped."
+      - "Function calls, package boundaries, slice literals, subslicing and indexing inhibit analysis."
+      - "Full rules are too complex to describe — check the -m output."
+      - "Inlining budget is 80 AST nodes; closures/defer/recover/select block it (routed to go-perf-inlining)."
+
+  - id: cheney-five-things
+    title: "Dave Cheney — Five things that make Go fast"
+    url: https://dave.cheney.net/2014/06/07/five-things-that-make-go-fast
+    accessed: "2026-06-26"
+    publisher: "Dave Cheney (personal blog)"
+    type: secondary
+    supports:
+      - "Escape analysis determines whether references to a value escape the declaring function."
+      - "If no references escape, the value may be stored on the stack (no alloc/free needed)."
+      - "Pointers to locals can stay on the stack when they do not escape (CenterCursor example)."
+      - "See escape and inlining decisions with -gcflags=-m."
+
+  - id: cheney-hidden-pragmas
+    title: "Dave Cheney — Go's hidden #pragmas"
+    url: https://dave.cheney.net/2018/01/08/gos-hidden-pragmas
+    accessed: "2026-06-26"
+    publisher: "Dave Cheney (personal blog)"
+    type: secondary
+    supports:
+      - "//go:noinline and //go:noescape pragma semantics (cross-link to go-perf-inlining)."
+
+  - id: strconv
+    title: "strconv package documentation"
+    url: https://pkg.go.dev/strconv
+    accessed: "2026-06-26"
+    publisher: "The Go Authors (pkg.go.dev)"
+    type: primary
+    supports:
+      - "strconv.Itoa/AppendInt take typed int arguments, avoiding the ...any boxing fmt does."
+
+  - id: go-performance-skill
+    title: "go-performance SKILL.md §4 (sibling marketplace overview this skill deepens)"
+    url: https://github.com/golang/go (overview routing reference; see plugin go-performance)
+    accessed: "2026-06-26"
+    publisher: "golang-skills-plugin"
+    type: internal
+    supports:
+      - "The one-paragraph escape intro (moved to heap, stack-is-free) lives in go-performance §4."
+
+# Real -m output captured this session (go1.26.0), used verbatim in the skill:
+captured_output_examples:
+  - "./esc.go:12:2: moved to heap: p            (return &local Point)"
+  - "./esc.go:21:27: n escapes to heap          (fmt.Sprintf boxes int into ...any)"
+  - "./esc.go:31:9: n escapes to heap           (return n as any)"
+  - "./esc.go:36:2: moved to heap: c            (closure captures c by reference)"
+  - "./esc.go:37:9: func literal escapes to heap (returned closure)"
+  - "./esc.go:42:11: make([]int, 3) does not escape (bounded local slice)"
+  - "./esc.go:53:13: make([]int, n) escapes to heap (returned slice)"
+  - "./esc.go:58:7: &Point{...} escapes to heap  (pointer sent on channel)"
+  - "./esc.go:57:14: ch does not escape          (the channel itself)"
+  - "./esc.go:63:10: p does not escape           (pointer arg kept in-frame)"
+  - "./more.go:8:41: n escapes to heap           (store concrete into any field)"
+  - "./more.go:11:45: ([]byte)(s) escapes to heap (returned []byte(string) copy)"
+  - "./more.go:14:63: string(b) does not escape  (m[string(b)] conversion elision)"
+  - "./more.go:20:13: append escapes to heap     (unbounded append, returned)"
+  - "./more.go:26:11: leaking param: p to result ~r0 level=0 (parameter flow, not an alloc)"

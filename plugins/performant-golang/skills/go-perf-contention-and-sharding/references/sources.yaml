@@ -1,0 +1,48 @@
+sources:
+  - name: "sync.Map (pkg.go.dev/sync)"
+    url: "https://pkg.go.dev/sync#Map"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Map is like a Go map[any]any but is safe for concurrent use by multiple goroutines without additional locking or coordination"
+      - "The Map type is specialized. Most code should use a plain Go map instead, with separate locking or coordination, for better type safety and to make it easier to maintain other invariants along with the map content"
+      - "The Map type is optimized for two common use cases: (1) when the entry for a given key is only ever written once but read many times, as in caches that only grow, or (2) when multiple goroutines read, write, and overwrite entries for disjoint sets of keys"
+      - "In these two cases, use of a Map may significantly reduce lock contention compared to a Go map paired with a separate Mutex or RWMutex"
+      - "The zero Map is empty and ready for use. A Map must not be copied after first use"
+
+  - name: "singleflight (golang.org/x/sync/singleflight)"
+    url: "https://pkg.go.dev/golang.org/x/sync/singleflight"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Package singleflight provides a duplicate function call suppression mechanism"
+      - "Group represents a class of work and forms a namespace in which units of work can be executed with duplicate suppression"
+      - "Do executes and returns the results of the given function, making sure that only one execution is in-flight for a given key at a time. If a duplicate comes in, the duplicate caller waits for the original to complete and receives the same results. The return value shared indicates whether v was given to multiple callers"
+      - "DoChan is like Do but returns a channel that will receive the results when they are ready. The returned channel will not be closed"
+      - "Forget tells the singleflight to forget about a key. Future calls to Do for this key will call the function rather than waiting for an earlier call to complete"
+      - "Result holds the results of Do; the Shared field indicates whether the result value was given to multiple callers"
+
+  - name: "orcaman/concurrent-map"
+    url: "https://github.com/orcaman/concurrent-map"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Shards the map to minimize time spent waiting for locks: a single lock protecting the whole map is replaced by per-shard locks, reducing contention when concurrent operations target different keys"
+      - "Default SHARD_COUNT = 32; GetShard maps a key to a shard via uint(sharding(key)) % uint(SHARD_COUNT)"
+      - "Default key hashing is FNV-1a (fnv32: hash=2166136261, prime=16777619, hash*=prime then hash^=key[i])"
+      - "Suited for frequent-write workloads (something more like an in-memory db); notes that Go 1.9 sync.Map is designed for append-only scenarios"
+
+  - name: "runtime.SetMutexProfileFraction / SetBlockProfileRate (pkg.go.dev/runtime)"
+    url: "https://pkg.go.dev/runtime#SetMutexProfileFraction"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "SetMutexProfileFraction controls the fraction of mutex contention events that are reported in the mutex profile. On average 1/rate events are reported. To turn off profiling entirely, pass rate 0 (so mutex profiling is off by default)"
+      - "SetBlockProfileRate controls the fraction of goroutine blocking events reported in the blocking profile; the profiler samples an average of one event per rate nanoseconds blocked; rate<=0 turns it off (off by default)"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Container-aware GOMAXPROCS: on Linux the runtime defaults GOMAXPROCS to the cgroup CPU bandwidth limit when lower than the host CPU count, so the effective core count (and the shard-count floor) may be below the host's"

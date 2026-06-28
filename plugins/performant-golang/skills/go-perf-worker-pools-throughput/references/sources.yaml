@@ -1,0 +1,55 @@
+sources:
+  - name: "errgroup (golang.org/x/sync/errgroup)"
+    url: "https://pkg.go.dev/golang.org/x/sync/errgroup"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "A Group is a collection of goroutines working on subtasks that are part of the same overall task; a Group should not be reused for different tasks"
+      - "A zero Group is valid, has no limit on the number of active goroutines, and does not cancel on error"
+      - "Go calls the given function in a new goroutine; it blocks until the new goroutine can be added without the number of goroutines in the group exceeding the configured limit (backpressure)"
+      - "SetLimit limits the number of active goroutines in this group to at most n; a negative value indicates no limit; a limit of zero will prevent any new goroutines from being added"
+      - "The limit must not be modified while any goroutines in the group are active"
+      - "TryGo calls the given function in a new goroutine only if the number of active goroutines in the group is currently below the configured limit; the return value reports whether the goroutine was started"
+      - "Wait blocks until all function calls from the Go method have returned, then returns the first non-nil error (if any)"
+      - "WithContext returns a Group and a derived Context canceled the first time a function passed to Go returns a non-nil error or the first time Wait returns"
+
+  - name: "semaphore (golang.org/x/sync/semaphore)"
+    url: "https://pkg.go.dev/golang.org/x/sync/semaphore"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Package semaphore provides a weighted semaphore implementation"
+      - "Weighted provides a way to bound concurrent access to a resource; the callers can request access with a given weight"
+      - "NewWeighted creates a new weighted semaphore with the given maximum combined weight for concurrent access"
+      - "Acquire acquires the semaphore with a weight of n, blocking until resources are available or ctx is done; on success returns nil; on failure returns ctx.Err() and leaves the semaphore unchanged"
+      - "TryAcquire acquires the semaphore with a weight of n without blocking; on success returns true; on failure returns false and leaves the semaphore unchanged"
+      - "Release releases the semaphore with a weight of n"
+
+  - name: "Go Concurrency Patterns: Pipelines and cancellation (Go blog)"
+    url: "https://go.dev/blog/pipelines"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Multiple functions can read from the same channel until that channel is closed; this is called fan-out; it provides a way to distribute work amongst a group of workers to parallelize CPU use and I/O"
+      - "Starting a new goroutine for each file may allocate more memory than is available on the machine"
+      - "We can limit these allocations by bounding the number of files read in parallel by creating a fixed number of goroutines"
+      - "The middle stage starts a fixed number of digester goroutines that receive file names from paths and send results on a channel"
+      - "If a stage fails to consume all the inbound values, the goroutines attempting to send those values will block indefinitely — a resource leak; goroutines are not garbage collected and must exit on their own"
+
+  - name: "runtime.GOMAXPROCS (pkg.go.dev/runtime)"
+    url: "https://pkg.go.dev/runtime#GOMAXPROCS"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "GOMAXPROCS sets the maximum number of CPUs that can be executing simultaneously and returns the previous setting; if n < 1 it does not change the current setting"
+      - "Default is selected from the number of logical CPUs on the machine, the process's CPU affinity mask, and on Linux the process's average CPU throughput limit based on cgroup CPU quota"
+
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Goroutines are cheap, but not free"
+      - "You need a mutex to protect shared mutable state; if you have lots of mutex contention you need to either reduce the shared or reduce the mutable"
+      - "Two ways to reduce the shared: shard the locks, or process independently and combine afterwards"
+      - "Batching to reduce per-operation overhead (channel send/recv takes a lock and copies the element; src/runtime/chan.go)"

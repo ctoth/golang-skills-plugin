@@ -1,0 +1,39 @@
+sources:
+  - name: "A Guide to the Go Garbage Collector (GC Guide)"
+    url: "https://go.dev/doc/gc-guide"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "More pointers means more GC work, because at minimum the GC needs to visit all the pointers in the program (Understanding costs / marginal cost model)"
+      - "The GC must interact with nearly every pointer it sees, so using indices into a slice, for example, instead of pointers, can aid in reducing GC costs (Implementation-specific optimizations)"
+      - "Pointer-free values are segregated from other values; eliminating pointers from data structures that do not strictly need them reduces the cache pressure the GC exerts on the program"
+      - "Data structures that rely on indices over pointer values, while less well-typed, may perform better — but this is only worth doing if the object graph is complex and the GC is spending a lot of time marking and scanning"
+      - "The GC stops scanning a value at its last pointer, so grouping pointer fields at the beginning of a value can help (noscan vs scan segregation)"
+
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Caches prefer the predictable access of scanning a slice to the effectively random access of chasing a pointer (memory hierarchy)"
+      - "SOA vs AOS layouts: row-major vs. column major; when you have an X, do you need another X or do you need a Y?"
+      - "Reducing pointers to reduce gc scan times: pointer-free slices; maps with both pointer-free keys and values"
+      - "Building intuition around cache-lines: sizes, padding, alignment; make the first 64-bytes of your struct count"
+      - "It's very easy for lookup tables to be 'far away' in memory (and therefore expensive to access) making it faster to just recompute a value every time it's needed"
+      - "Iterating in batches over data structures can be much faster"
+
+  - name: "Notes on Programming in C (Rob Pike)"
+    url: "https://www.lysator.liu.se/c/pikestyle.html"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Rule 5: data dominates; if you've chosen the right data structures and organized things well, the algorithms will almost always be self-evident"
+
+  - name: "Measured benchmark (this session)"
+    url: "local: SoA-vs-AoS one-field sum, Go 1.26 windows/amd64, AMD Ryzen 9 5950X"
+    type: measurement
+    accessed: "2026-06-26"
+    sections_used:
+      - "48-byte struct (6 float64), sum one field over 2^20 elements with b.Loop, n=8: SoA median ~2.83 ms vs AoS median ~3.5 ms (~1.2x)"
+      - "128-byte struct (1 hot + 15 cold float64), same loop: SoA median ~2.85 ms vs AoS median ~4.9 ms (~1.7x)"
+      - "SoA time is flat across struct width (always streams the same packed array); AoS slows as cold bytes per element grow — confirms the cache-bandwidth mechanism"

@@ -1,0 +1,86 @@
+# Source provenance for go-perf-pprof-profiling
+# Every claim in SKILL.md and common-mistakes.md traces to one of these primary sources.
+
+sources:
+  - id: pprof-blog
+    title: "Profiling Go Programs"
+    publisher: "The Go Blog"
+    url: https://go.dev/blog/pprof
+    accessed: "2026-06-26"
+    supports:
+      - "CPU profiler stops the program ~100 times/second and samples the running goroutine's stack."
+      - "Memory profiler samples ~one block per half megabyte (1-in-524288), so counts are approximations."
+      - "Flat columns = samples where the function was running (not waiting for a callee)."
+      - "Cumulative columns = samples where the function appeared (running OR waiting for a callee)."
+      - "main.FindLoops example: 10.6% flat vs 84.1% cumulative."
+      - "Each stack sample includes only the bottom 100 stack frames; deeper recursion truncates."
+      - "Subcommands top/topN, top -cum, list, web, weblist, disasm; --inuse_objects reports counts."
+
+  - id: runtime-pprof
+    title: "runtime/pprof package documentation"
+    publisher: "pkg.go.dev"
+    url: https://pkg.go.dev/runtime/pprof
+    accessed: "2026-06-26"
+    supports:
+      - "Predefined profiles: goroutine, allocs, heap, threadcreate, block, mutex."
+      - "Heap profile tracks live-object AND since-start allocation sites; flags -inuse_space/-inuse_objects/-alloc_space/-alloc_objects select the view, default -inuse_space."
+      - "Heap profile reports statistics as of the most recently completed GC; elides recent allocation to avoid skewing toward garbage."
+      - "allocs profile == heap profile but defaults display to -alloc_space (total bytes allocated since start, including GC'd)."
+      - "WriteHeapProfile(w) is shorthand for Lookup(\"heap\").WriteTo(w, 0)."
+      - "StartCPUProfile(w)/StopCPUProfile() signatures and behavior."
+      - "pprof.Do(ctx, labels, f) adds labels to a child context; goroutines spawned in f inherit the label-set."
+      - "pprof.Labels(args ...string) takes even number of key-value strings; only CPU and goroutine profiles use label info."
+      - "SetGoroutineLabels/WithLabels are lower-level; prefer Do."
+      - "WriteTo debug=0 gzip proto, debug=1 legacy text, goroutine debug=2 panic-form stacks."
+
+  - id: net-http-pprof
+    title: "net/http/pprof package documentation"
+    publisher: "pkg.go.dev"
+    url: https://pkg.go.dev/net/http/pprof
+    accessed: "2026-06-26"
+    supports:
+      - "Imported for the side effect of registering HTTP handlers; paths begin with /debug/pprof/."
+      - "Endpoints: profile, heap, goroutine, block, mutex, allocs, threadcreate, trace, cmdline, symbol."
+      - "seconds=N sets duration for cpu (profile) and trace; returns a delta profile for allocs/block/goroutine/heap/mutex/threadcreate."
+      - "Example: go func(){ log.Println(http.ListenAndServe(\"localhost:6060\", nil)) }()."
+      - "go tool pprof http://localhost:6060/debug/pprof/profile?seconds=30."
+      - "If you are not using DefaultServeMux, you must register handlers with the mux you are using (security: keep off public mux)."
+
+  - id: diagnostics
+    title: "Diagnostics"
+    publisher: "go.dev documentation"
+    url: https://go.dev/doc/diagnostics
+    accessed: "2026-06-26"
+    supports:
+      - "CPU profile determines where time goes while actively consuming CPU (not sleeping/waiting on I/O) — blind to off-CPU waits."
+      - "Heap profile reports memory allocation samples for current/historical usage and leak checks."
+      - "Safe to profile in production but some profiles (CPU) add cost; expect performance downgrade."
+      - "Precise memory profiling skews CPU profiles; goroutine blocking profiling affects scheduler trace; collect one profile at a time."
+
+  - id: pprof-readme
+    title: "google/pprof — doc/README.md"
+    publisher: "GitHub (google/pprof)"
+    url: https://github.com/google/pprof/blob/main/doc/README.md
+    accessed: "2026-06-26"
+    note: "Read via shallow sparse clone (raw fetch blocked); doc/README.md at main."
+    supports:
+      - "-flat (default) / -cum sort entries by flat or cumulative value."
+      - "Granularity flags -functions (default)/-filefunctions/-files/-lines/-addresses."
+      - "-focus/-ignore regex filtering of samples."
+      - "peek = location entry with all predecessors and successors, without trimming."
+      - "tree = each location entry with predecessors and successors."
+      - "disasm = annotated disassembly listing; list = annotated source; weblist = source/assembly in a browser."
+      - "-diff_base: percentages relative to the total of samples in the diff base; entries may be negative."
+      - "-base: subtract a cumulative profile from a later one; percentages relative to the difference of totals; values positive."
+      - "-normalize scales the source profile to the base total before subtracting."
+      - "-tagfocus/-tagignore select/filter samples by tag (label) value, with regex and numeric range syntax."
+
+  - id: pyroscope
+    title: "Grafana Pyroscope"
+    publisher: "Grafana Labs"
+    url: https://grafana.com/oss/pyroscope/
+    accessed: "2026-06-26"
+    supports:
+      - "Open source continuous profiling database that collects CPU and memory profiles from apps exposing pprof endpoints."
+      - "Durable long-term storage to identify changes and trends over time (diff profiles across deploys)."
+      - "Parca and Polar Signals consume the same standard pprof format."

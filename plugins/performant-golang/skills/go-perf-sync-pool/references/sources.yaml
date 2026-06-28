@@ -1,0 +1,65 @@
+sources:
+  - name: "sync.Pool (pkg.go.dev)"
+    url: "https://pkg.go.dev/sync#Pool"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "A Pool is a set of temporary objects that may be individually saved and retrieved"
+      - "Pool's purpose is to cache allocated but unused items for later reuse, relieving pressure on the garbage collector; it makes it easy to build efficient, thread-safe free lists"
+      - "Any item stored in the Pool may be removed automatically at any time without notification. If the Pool holds the only reference when this happens, the item might be deallocated"
+      - "A Pool is safe for use by multiple goroutines simultaneously"
+      - "Get selects an arbitrary item, removes it, and returns it; callers should not assume any relation between values passed to Put and values returned by Get; if Get would return nil and New is non-nil, Get returns New()"
+      - "New optionally specifies a function to generate a value when Get would otherwise return nil"
+      - "Good use: the fmt package maintains a dynamically-sized store of temporary output buffers that scales under load and shrinks when quiescent; a free list of a short-lived object is NOT suitable since the overhead does not amortize"
+
+  - name: "src/sync/pool.go (golang/go, tip / Go 1.26 dev)"
+    url: "https://go.dev/src/sync/pool.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "pool.go:18-20 — doc: 'Any item stored in the Pool may be removed automatically at any time without notification. If the Pool holds the only reference ... the item might be deallocated'"
+      - "pool.go:44 — 'A Pool must not be copied after first use' (copylocks; correctness owned by go-sync-primitives)"
+      - "pool.go:52-65 — Pool struct: noCopy; local/localSize ('local fixed-size per-P pool, actual type is [P]poolLocal'); victim/victimSize ('local from previous cycle'); New func() any"
+      - "pool.go:68-71 — poolLocalInternal: 'private any // Can be used only by the respective P'; 'shared poolChain // Local P can pushHead/popHead; any P can popTail'"
+      - "pool.go:73-78 — poolLocal pad '[128 - unsafe.Sizeof(poolLocalInternal{})%128]byte' with comment 'Prevents false sharing'"
+      - "pool.go:100-117 — Put: fills l.private, else l.shared.pushHead(x); pinned to P (lock-free)"
+      - "pool.go:132-159 — Get: take l.private (no sync) → l.shared.popHead() → getSlow(); then if nil and New!=nil, New()"
+      - "pool.go:161-198 — getSlow: steal from other Ps via popTail, THEN try victim cache 'after attempting to steal from all primary caches because we want objects in the victim cache to age out if at all possible'"
+      - "pool.go:258-282 — poolCleanup: 'called with the world stopped, at the beginning of a garbage collection'; drops oldPools' victims, then moves each pool's local→victim and clears local; oldPools,allPools = allPools,nil — so an unused item survives exactly ONE GC"
+
+  - name: "Go 1.13 Release Notes (sync.Pool victim cache)"
+    url: "https://go.dev/doc/go1.13#sync"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Pool no longer needs to be completely repopulated after every GC. It now retains some objects across GCs, as opposed to releasing all objects, reducing load spikes for heavy users of Pool — the change that introduced the victim cache"
+
+  - name: "src/fmt/print.go (golang/go) — cap-before-Put"
+    url: "https://go.dev/src/fmt/print.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "print.go:156-164 — pp.free(): 'Proper usage of a sync.Pool requires each entry to have approximately the same memory cost. To obtain this property when the stored type contains a variably-sized buffer, we add a hard limit on the maximum buffer to place back in the pool. If the buffer is larger than the limit, we drop the buffer and recycle just the printer.' if cap(p.buf) > 64*1024 { p.buf = nil }"
+      - "Cites golang.org/issue/23199 (the grown-buffer retention leak)"
+
+  - name: "src/log/log.go (golang/go) — pool a *[]byte, cap-before-Put"
+    url: "https://go.dev/src/log/log.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "log.go:168-172 — getBuffer pools *[]byte (pointer to slice, not the slice value) to avoid boxing allocation"
+      - "log.go:174-183 — putBuffer: same 'approximately the same memory cost' comment; if cap(*p) > 64<<10 { *p = nil }; cites go.dev/issue/23199"
+
+  - name: "Go issue #23199 — sync.Pool buffer retention"
+    url: "https://go.dev/issue/23199"
+    type: issue
+    accessed: "2026-06-26"
+    sections_used:
+      - "Pooling a variably-sized buffer pins large capacity in the pool; fix is a hard cap on the buffer size returned via Put so entries stay roughly uniform in memory cost"
+
+  - name: "staticcheck SA6002 — non-pointer values in sync.Pool allocate"
+    url: "https://staticcheck.dev/docs/checks/#SA6002"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "SA6002 'Storing non-pointer values in sync.Pool allocates memory' — a non-pointer Put boxes the value into an interface, forcing a heap allocation; store a pointer (e.g. *[]byte) instead"

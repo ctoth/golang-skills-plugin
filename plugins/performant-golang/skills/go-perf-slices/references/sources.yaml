@@ -1,0 +1,67 @@
+# Source provenance for go-perf-slices.
+# Every claim in SKILL.md and references/common-mistakes.md traces to one of these.
+# accessed: 2026-06-26
+
+sources:
+  - id: runtime-slice-go
+    title: "Go runtime — src/runtime/slice.go (growslice, nextslicecap)"
+    url: https://github.com/golang/go/blob/master/src/runtime/slice.go
+    local_clone: "~/src/go/src/runtime/slice.go (Go 1.26, go version go1.26.0)"
+    accessed: 2026-06-26
+    supports:
+      - "growslice allocates a new backing array and memmoves old contents on overflow."
+      - "nextslicecap: oldCap < 256 -> doublecap (2x); oldCap >= 256 -> newcap += (newcap + 3*threshold)>>2 with threshold=256, i.e. (newcap+768)>>2 (~1.25x + ~192), looped until newcap >= newLen."
+      - "Source comment: 'Transition from growing 2x for small slices to growing 1.25x for large slices. This formula gives a smooth-ish transition between the two.'"
+      - "After nextslicecap, growslice calls roundupsize to a size class, so observed cap is rounded up again (lines 201-244)."
+      - "If newLen > doublecap, growslice returns newLen directly (one big append)."
+      - "Pointer-free element types take the fast path mallocgc(capmem, nil, false) (!et.Pointers()); pointerful types need write barriers and a scannable allocation (lines 264-283)."
+
+  - id: blog-slices
+    title: "Go Slices: usage and internals (mechanics of append/copy)"
+    url: https://go.dev/blog/slices
+    accessed: 2026-06-26
+    supports:
+      - "Since the slice header is always updated by append, you must save the returned slice; the compiler won't let you call append without saving the result."
+      - "copy copies min(len(dst), len(src)) elements and returns that count."
+      - "copy handles overlapping source and destination, so it can shift items within one slice."
+
+  - id: blog-slices-intro
+    title: "Go Slices: usage and internals (slice = view; retention)"
+    url: https://go.dev/blog/slices-intro
+    accessed: 2026-06-26
+    supports:
+      - "Slicing does not copy the slice's data; a re-slice points to the original array (so s = s[:0] keeps cap)."
+      - "The full array is kept in memory until no longer referenced — a small sub-slice can pin a large backing array."
+
+  - id: pkg-slices
+    title: "pkg.go.dev/slices — Grow, Clip (Go 1.21)"
+    url: https://pkg.go.dev/slices
+    accessed: 2026-06-26
+    supports:
+      - "Grow increases capacity to guarantee space for n more elements; after Grow(n), n elements can be appended without another allocation. Preserves nilness."
+      - "Clip removes unused capacity, returning s[:len(s):len(s)]. Preserves nilness."
+
+  - id: builtin
+    title: "pkg.go.dev/builtin — append, make"
+    url: https://pkg.go.dev/builtin#append
+    accessed: 2026-06-26
+    supports:
+      - "append: if capacity suffices the destination is resliced into the shared array; otherwise a new underlying array is allocated."
+      - "make([]int, 0, 10) allocates an underlying array of size 10 and returns length 0, capacity 10 (https://pkg.go.dev/builtin#make)."
+
+  - id: go-perfbook
+    title: "dgryski/go-perfbook (slices, container/list, reuse)"
+    url: https://github.com/dgryski/go-perfbook
+    accessed: 2026-06-26
+    supports:
+      - "Prefer reusing a slice's backing array over churning allocations."
+      - "container/list allocates a node per element and boxes through an interface; a slice ring buffer is cheaper for hot queues."
+
+  - id: measured-bench
+    title: "Local benchmark — prealloc vs no-prealloc ([]int x 10000, b.Loop)"
+    url: "local: Go 1.26 windows/amd64, AMD Ryzen 9 5950X, go test -bench -benchmem -count=5"
+    accessed: 2026-06-26
+    supports:
+      - "NoPrealloc: ~61366 ns/op, 357628 B/op, 19 allocs/op."
+      - "Prealloc (make([]int,0,N)): ~24726 ns/op, 81920 B/op, 1 allocs/op."
+      - "Preallocation: 19 allocs -> 1, ~358 KB churn -> ~82 KB, ~2.5x faster."

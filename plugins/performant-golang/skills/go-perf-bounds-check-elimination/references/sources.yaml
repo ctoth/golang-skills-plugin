@@ -1,0 +1,59 @@
+sources:
+  - name: "Go 101 — Bounds Check Elimination"
+    url: "https://go101.org/article/bounds-check-elimination.html"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Go is a memory-safe language; a bounds check is added for every index/subslice operation whose validity cannot be proven at compile time, and the compiler's BCE pass removes the ones it can prove redundant"
+      - "Use 'go build -gcflags=-d=ssa/check_bce/debug=1' to print one line per bounds check the compiler could NOT eliminate"
+      - "A standard counted loop 'for i := 0; i < len(s); i++ { s[i] }' and a range loop need no bounds check; the loop condition supplies the proof"
+      - "Hint patterns ('_ = s[n-1]' or 's = s[:n]' before the indexing) let the prover eliminate per-statement checks for constant offsets from a proven base"
+      - "The prover follows a limited set of value-range facts; expressions it cannot relate (e.g. a variable index whose lower bound is unknown) keep their checks"
+
+  - name: "cmd/compile (Go compiler) flag and directive documentation"
+    url: "https://pkg.go.dev/cmd/compile"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "-B disables bounds checking (program-wide when applied via -gcflags); removes the runtime safety check rather than proving it redundant"
+      - "-d takes a comma-separated list of debug settings; ssa/check_bce/debug=1 enables the bounds-check-elimination pass debug output"
+      - "-gcflags='all=...' applies the flags to all packages in the build, including dependencies; without 'all=' the flags apply to the package(s) named on the command line"
+      - "-S prints the generated assembly, where a surviving bounds check appears as a compare/branch into a panic helper (panicIndex/panicSlice)"
+
+  - name: "Go Wiki — Compiler And Runtime Optimizations (CompilerOptimizations)"
+    url: "https://github.com/golang/go/wiki/CompilerOptimizations"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Bounds check elimination removes redundant slice/array bounds checks the SSA backend can prove unnecessary"
+      - "Inlining is a precondition for several downstream optimizations including bounds-check elimination across what was a call boundary"
+
+  - name: "Dave Cheney — Inlining optimisations in Go"
+    url: "https://dave.cheney.net/2020/04/25/inlining-optimisations-in-go"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Mid-stack inlining lets the compiler combine caller and callee into one function, after which facts known in the caller (such as a proven slice length) can be used to optimize the callee's body"
+      - "Across a non-inlined call the compiler cannot assume the caller's invariants, so a helper that indexes a slice carries its own bounds check at each call site"
+
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Bounds-check elimination is a micro-optimization: each check is a cheap, well-predicted compare-and-branch, worth removing only in a proven-hot tight loop"
+      - "Optimize top-down — algorithm and data structure first, Go-specific tweaks like BCE second, unsafe/assembly last; confirm any win with a benchmark"
+
+  - name: "Measured: go build -gcflags=\"-d=ssa/check_bce/debug=1\" on Go 1.26"
+    url: "https://pkg.go.dev/cmd/compile"
+    type: measurement
+    accessed: "2026-06-26"
+    sections_used:
+      - "go version go1.26.0 windows/amd64"
+      - "Canonical 'for i := 0; i < len(b); i++ { b[i] }' and 'for _, v := range b' emit ZERO Found IsInBounds lines — already eliminated, no hint needed"
+      - "Three independent writes b[i], b[i+1], b[i+2] with variable i emit three Found IsInBounds lines"
+      - "After 'b = b[:3]' the constant indexes b[0], b[1], b[2] are free; the slice expression itself emits one Found IsSliceInBounds"
+      - "After '_ = b[2]' the constant indexes b[0], b[1], b[2] are free; the assert emits one Found IsInBounds"
+      - "After '_ = b[i+2]' with variable i, b[i] and b[i+1] STILL emit Found IsInBounds; only the identical b[i+2] is freed (prover cannot prove i >= 0)"
+      - "Two-slice 'b[i] = a[i]' over 'for i := range a' emits one Found IsInBounds on b[i]; 'b = b[:len(a)]' before the loop trades it for one Found IsSliceInBounds and a clean body"
+      - "Building with -gcflags=\"-B -d=ssa/check_bce/debug=1\" emits NO Found IsInBounds lines — the checks are removed entirely, confirming -B disables bounds checking rather than eliminating redundancy"

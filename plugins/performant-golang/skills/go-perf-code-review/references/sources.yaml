@@ -1,0 +1,54 @@
+sources:
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Premature pessimization (Herb Sutter): writing code that is slower than it needs to be, usually by asking for unnecessary extra work, when equivalently complex code would be faster and should just naturally flow out of your fingers"
+      - "Every optimization has a cost, generally expressed as code complexity or cognitive load; optimization generally comes at the cost of readability and optimized code is rarely simpler than the unoptimized version"
+      - "Optimization is a form of refactoring that improves some aspect of performance (CPU, memory, latency) rather than the source code"
+      - "Three-level workflow: be reasonable (algorithms/data structures), be deliberate (Go tweaks), be dangerous (unsafe/assembly) — last resort, post-measurement"
+      - "Amdahl: doubling speed in a routine consuming 5% of runtime yields only 2.5% total improvement; focus on bottlenecks consuming 80%+ of runtime"
+      - "The fastest code is the code that's never run"
+      - "Microbenchmarks help but full system testing is best; some issues not apparent on your laptop become visible once deployed at 250k reqs/second on a 40 core server"
+      - "Data dominates (Pike): with the right data structures the algorithms are almost always self-evident"
+
+  - name: "Go Proverbs"
+    url: "https://go-proverbs.github.io/"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Clear is better than clever — the tie-breaker when a faster version costs readability"
+      - "The bigger the interface, the weaker the abstraction (the clarity-over-cleverness grain the review applies)"
+
+  - name: "Go Code Review Comments (go.dev wiki)"
+    url: "https://go.dev/wiki/CodeReviewComments"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Receiver Type: a value receiver can reduce garbage by allowing an on-stack copy instead of a heap allocation — but don't choose a value receiver type for this reason without profiling first"
+      - "Pass Values: don't pass pointers as function arguments just to save a few bytes; if a function refers to its argument x only as *x throughout, the argument shouldn't be a pointer"
+      - "Indent Error Flow: keep the normal code path at minimal indentation to preserve readability (clarity-first grain mirrored in review)"
+
+  - name: "Notes on Programming in C (Rob Pike)"
+    url: "https://www.lysator.liu.se/c/pikestyle.html"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Rule 1: you can't tell where a program is going to spend its time; bottlenecks occur in surprising places — the reviewer must establish hotness, not assume it"
+      - "Rule 5: data dominates; with the right data structures the algorithms are almost always self-evident"
+
+  - name: "benchstat (golang.org/x/perf/cmd/benchstat)"
+    url: "https://pkg.go.dev/golang.org/x/perf/cmd/benchstat"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Each benchmark should be run at least 10 times to gather a statistically significant sample of results — the bar a reviewer holds a perf claim to"
+      - "~ means benchstat did not detect a statistically significant difference (the change bought nothing measurable)"
+
+  - name: "Knuth, Structured Programming with go to Statements (premature optimization)"
+    url: "https://dl.acm.org/doi/10.1145/356635.356640"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Premature optimization is the root of all evil — the canonical warning against the axis-2 reviewer failure (demanding micro-opts on cold paths without measurement)"

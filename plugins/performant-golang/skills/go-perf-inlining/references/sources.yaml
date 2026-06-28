@@ -1,0 +1,71 @@
+skill: go-perf-inlining
+# Primary sources for Go inliner claims. accessed: 2026-06-26.
+# Code constants read from a local Go tree at tip (commit 76d509e9,
+# 2026-06-25, effectively Go 1.26 dev).
+
+sources:
+  - id: inl-go-source
+    title: "Go inliner cost model and budget constants (inl.go)"
+    type: source-code
+    path: src/cmd/compile/internal/inline/inl.go
+    upstream: https://github.com/golang/go/blob/master/src/cmd/compile/internal/inline/inl.go
+    accessed: "2026-06-26"
+    facts:
+      - "inlineMaxBudget = 80 (the normal node budget)."
+      - "inlineExtraCallCost = 57 // 57 was benchmarked to provide most benefit (the mid-stack call tax)."
+      - "inlineHotMaxBudget = 2000 (boosted budget for a PGO-hot call site)."
+      - "inlineClosureCalledOnceCost = 10 * inlineMaxBudget (= 800)."
+      - "Closure literal costs v.budget -= 15."
+      - "Over-budget reason: 'function too complex: cost %d exceeds budget %d'."
+      - "Hard blockers in hairyVisitor: ORECOVER -> 'call to recover'; OGO/ODEFER/OTAILCALL -> 'unhandled op'; OCLOSURE blocks only if InlFuncsWithClosures==0."
+      - "InlineImpossible reasons: 'marked go:noinline', 'no function body', 'marked go:norace with -race compilation', other go: safety pragmas."
+      - "OCALL/OCALLINTER charged v.extraCallCost; special runtime cases (GetCallerPC/SP, deferrangefunc) hard-block."
+
+  - id: flag-go-source
+    title: "Closure-inlining default flag (flag.go)"
+    type: source-code
+    path: src/cmd/compile/internal/base/flag.go
+    accessed: "2026-06-26"
+    facts:
+      - "Debug.InlFuncsWithClosures = 1 (closures are inlinable by default; cost 15 each)."
+
+  - id: midstack-proposal
+    title: "Proposal 19348: mid-stack inlining in the Go compiler"
+    type: design-proposal
+    url: https://github.com/golang/proposal/blob/master/design/19348-midstack-inlining.md
+    accessed: "2026-06-26"
+    facts:
+      - "Mid-stack inlining = inlining functions that themselves contain calls (non-leaf)."
+      - "Accepted; enabled by default in Go 1.12."
+      - "Motivates the per-call cost so non-leaf functions are candidates but spend budget."
+
+  - id: cheney-inlining
+    title: "Dave Cheney — Inlining optimisations in Go"
+    type: article
+    url: https://dave.cheney.net/2020/04/25/inlining-optimisations-in-go
+    accessed: "2026-06-26"
+    facts:
+      - "Inlining 'removes the overhead of the function call itself' and 'permits the compiler to more effectively apply other optimisation strategies'."
+      - "max() example: 2.24 ns/op -> 0.514 ns/op, a -77.96% delta, by removing //go:noinline."
+      - "Inlining is recursive; enables constant propagation + dead-code elimination (max(-1, i) folds to i)."
+
+  - id: cmd-compile
+    title: "cmd/compile — flags and compiler directives"
+    type: reference
+    url: https://pkg.go.dev/cmd/compile
+    directives_url: https://pkg.go.dev/cmd/compile#hdr-Compiler_Directives
+    accessed: "2026-06-26"
+    facts:
+      - "-m: 'Print optimization decisions. Higher values or repetition produce more detail.' (-m=2 == -m -m)."
+      - "-l: 'Disable inlining.'"
+      - "-gcflags passes -m/-l to the compiler; 'pkg=-m' targets one package."
+      - "//go:noinline: 'calls to the function should not be inlined, overriding the compiler's usual optimization rules.'"
+      - "//go:noescape: function (no body) does not let pointer args escape; informs escape analysis."
+
+  - id: pgo-doc
+    title: "Profile-guided optimization (routing pointer only)"
+    type: reference
+    url: https://go.dev/doc/pgo
+    accessed: "2026-06-26"
+    facts:
+      - "PGO does more aggressive inlining of hot functions and devirtualization of interface calls; owned by go-perf-pgo."

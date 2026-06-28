@@ -1,0 +1,75 @@
+sources:
+  - name: "A Guide to the Go Garbage Collector (GC Guide)"
+    url: "https://go.dev/doc/gc-guide"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "GOGC determines the trade-off between GC CPU and memory; Target heap memory = Live heap + (Live heap + GC roots) * GOGC / 100"
+      - "Doubling GOGC will double heap memory overheads and roughly halve GC CPU cost, and vice versa"
+      - "GOGC=off / SetGCPercent(-1) is equivalent to GOGC=infinity (new memory before a GC is unbounded), provided the memory limit does not apply"
+      - "The memory limit is soft: the runtime makes no guarantees it will maintain the limit under all circumstances; it only promises some reasonable amount of effort"
+      - "GC CPU is capped at roughly 50% over a 2 * GOMAXPROCS CPU-second window; past that the runtime lets memory surpass the limit to avoid spending too much time in GC (avoids thrashing)"
+      - "Thrashing: the GC runs constantly to maintain an impossible memory limit and total time grows unboundedly, effectively stalling the program; an indefinite stall is worse than an OOM which fails faster"
+      - "Don't set a memory limit to avoid OOM when a program is already close to its environment's memory limits — replaces an OOM risk with severe-slowdown risk"
+      - "Leave an additional 5-10% of headroom to account for memory sources the Go runtime is unaware of"
+      - "GOGC=off + memory limit is a maximization of resource economy: minimum GC frequency to maintain the limit; the heap rises to meet the limit"
+      - "GC frequency = (Allocation rate) / (New heap memory); total CPU cost depends on the number of GC cycles; reducing GC frequency may also lead to latency improvements"
+
+  - name: "runtime package — Environment Variables (GOGC, GOMEMLIMIT, GODEBUG gctrace)"
+    url: "https://pkg.go.dev/runtime#hdr-Environment_Variables"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "GOGC sets the initial GC target percentage; a collection is triggered when the ratio of freshly allocated data to live data reaches this percentage; default 100; GOGC=off disables the GC"
+      - "GOMEMLIMIT sets a soft memory limit including the Go heap and all other runtime-managed memory, excluding binary mappings / other-language / OS memory; byte value with optional B/KiB/MiB/GiB/TiB suffix; default math.MaxInt64 (off)"
+      - "gctrace=1 emits one line per collection; format gc # @#s #%: #+#+# ms clock, #+#/#/#+# ms cpu, #->#-># MB, # MB goal, # MB stacks, # MB globals, # P"
+      - "#% is percentage of time spent in GC since program start; clock phases are STW sweep-termination + concurrent mark/scan + STW mark-termination; the mark/scan CPU triple is assist / background / idle; trailing (forced) means a runtime.GC() call"
+
+  - name: "runtime/debug.SetGCPercent"
+    url: "https://pkg.go.dev/runtime/debug#SetGCPercent"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Sets the GC target percentage; returns the previous setting; initial setting is GOGC at startup or 100"
+      - "Setting may be effectively reduced to maintain a memory limit; a negative percentage effectively disables GC unless the memory limit is reached"
+
+  - name: "runtime/debug.SetMemoryLimit"
+    url: "https://pkg.go.dev/runtime/debug#SetMemoryLimit"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Provides the runtime with a soft memory limit; input is bytes; respected even if GOGC=off or SetGCPercent(-1)"
+      - "A zero limit or a limit lower than the memory used by the Go runtime may cause the GC to run nearly continuously"
+      - "Default math.MaxInt64 disables the limit; returns the previously set limit; a negative input does not adjust the limit and allows retrieval of the current limit; initial setting from GOMEMLIMIT env var"
+
+  - name: "Experimenting with the Green Tea Garbage Collector (Go blog)"
+    url: "https://go.dev/blog/greenteagc"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Green Tea works with pages, not objects; many workloads spend ~10% less time in GC, some up to 40%"
+      - "Introduced in Go 1.25 (post dated 29 October 2025), enabled with GOEXPERIMENT=greenteagc; plan to make it the default in Go 1.26 with opt-out GOEXPERIMENT=nogreenteagc"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "A new garbage collector (Green Tea) is available as an experiment; improves marking/scanning of small objects via locality and CPU scalability; expect 10-40% reduction in GC overhead; enable with GOEXPERIMENT=greenteagc at build time"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "The Green Tea garbage collector, previously an experiment in Go 1.25, is now enabled by default after incorporating feedback"
+      - "Disable with GOEXPERIMENT=nogreenteagc at build time; this opt-out is expected to be removed in Go 1.27"
+      - "Expect a 10-40% reduction in GC overhead in real-world programs that heavily use the GC; further ~10% on newer amd64 (Intel Ice Lake / AMD Zen 4+) via vector instructions for scanning small objects"
+
+  - name: "Go memory ballast (Twitch Engineering, 2019 — superseded by GOMEMLIMIT)"
+    url: "https://blog.twitch.tv/en/2019/04/10/go-memory-ballast-how-i-learnt-to-stop-worrying-and-love-the-heap/"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "ballast := make([]byte, 10<<30): a large pointer-free allocation inflates the heap so GOGC's doubling rule triggers GC less often; marks in O(1)"
+      - "Stays virtual until touched — only a read/write page-faults physical RAM in — so it costs little real memory; NOTE: superseded by GOMEMLIMIT (Go 1.19), do not use in modern code"

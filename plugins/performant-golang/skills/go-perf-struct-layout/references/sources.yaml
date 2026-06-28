@@ -1,0 +1,50 @@
+sources:
+  - name: "Go Programming Language Specification — Size and alignment guarantees"
+    url: "https://go.dev/ref/spec#Size_and_alignment_guarantees"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Guaranteed numeric sizes: byte/uint8/int8 = 1; uint16/int16 = 2; uint32/int32/float32 = 4; uint64/int64/float64/complex64 = 8; complex128 = 16"
+      - "Rule 1: for a variable x of any type, unsafe.Alignof(x) is at least 1"
+      - "Rule 2: for a variable x of struct type, unsafe.Alignof(x) is the largest of all unsafe.Alignof(x.f) over fields f, but at least 1 (so a field of alignment a starts at an offset that is a multiple of a, and struct size rounds up to the max field alignment)"
+      - "Rule 3: for a variable x of array type, unsafe.Alignof(x) is the same as the alignment of a variable of the element type"
+
+  - name: "Package unsafe (pkg.go.dev)"
+    url: "https://pkg.go.dev/unsafe"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Sizeof returns the size in bytes of a hypothetical variable v as if declared var v = x; for a struct the size includes any padding introduced by field alignment; it does not include memory referenced by x (a slice's Sizeof is the descriptor, not the backing array); a Go constant for non-variable-size types"
+      - "Alignof returns the required alignment of x (largest m such that the address is always 0 mod m); for a struct field s.f it returns the field's in-struct alignment (reflect FieldAlign)"
+      - "Offsetof returns the number of bytes between the start of the struct and the start of the field x, which must be of the form structValue.field"
+
+  - name: "fieldalignment analyzer (golang.org/x/tools)"
+    url: "https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/fieldalignment"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Finds structs that would use less memory if their fields were sorted, and provides a suggested edit with the most compact order"
+      - "Reports two diagnostics: struct size, and 'pointer bytes' = how many bytes of the object the GC has to potentially scan for pointers"
+      - "struct { uint32; string } has 16 pointer bytes (GC scans up through the string's inner pointer); struct { string; uint32 } has 8 (can stop after the string pointer)"
+      - "The most compact order is not always most efficient: two variables each updated by its own goroutine may share a CPU cache line — false sharing — slowing both"
+      - "Not included in vet or gopls because its diagnostics very rarely indicate a significant problem; run standalone: go install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest ; fieldalignment [packages]; -fix rewrites to the compact order"
+
+  - name: "Dave Cheney — Padding is hard"
+    url: "https://dave.cheney.net/2015/10/09/padding-is-hard"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "The compiler adds padding at the end of the structure to bring its size up to a multiple of the largest element in the structure"
+      - "Reordering ProgInfo's fields (uint64 fields before the uint32 Flags) reduced the 64-bit size from 40 to 32 bytes — field order directly impacts memory consumption"
+      - "If you are looking to optimise the memory usage of your program, you need to look closely at the definitions of all your data structures; place larger-sized fields before smaller ones"
+
+  - name: "Measured under go1.26.0 windows/amd64 (this skill's verification)"
+    url: "https://pkg.go.dev/unsafe#Sizeof"
+    type: measurement
+    accessed: "2026-06-26"
+    sections_used:
+      - "Alignof: bool=1, int32=4, int64=8, float64=8, pointer=8"
+      - "struct{bool;int64;bool;int64;bool} = 40 bytes (offsets 0,8,16,24,32); reordered int64,int64,bool,bool,bool = 24 bytes (offsets 0,8,16,17,18) — a 40% reduction from ordering alone"
+      - "struct{bool;int32;bool} = 12 bytes; reordered int32,bool,bool = 8 bytes — a 33% reduction"
+      - "struct{uint32;string} = 24 and struct{string;uint32} = 24 (same Sizeof, different pointer-bytes per fieldalignment)"
+      - "fieldalignment on the 40-byte struct reported 'struct of size 40 could be 24'; fieldalignment -fix reordered fields to int64,int64,bool,bool,bool"

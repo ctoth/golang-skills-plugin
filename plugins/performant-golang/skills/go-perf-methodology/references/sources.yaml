@@ -1,0 +1,97 @@
+sources:
+  - name: "Diagnostics (go.dev)"
+    url: "https://go.dev/doc/diagnostics"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Diagnostics are categorized into four groups: profiling, tracing, debugging, and runtime statistics and events"
+      - "cpu: determines where a program spends its time while actively consuming CPU cycles (as opposed to while sleeping or waiting for I/O) — blind to off-CPU waits"
+      - "heap: reports memory allocation samples; used to monitor current and historical memory usage and to check for memory leaks"
+      - "block and mutex profiles are not enabled by default (runtime.SetBlockProfileRate / runtime.SetMutexProfileFraction)"
+      - "The execution tracer is for goroutine execution, GC runs, and poorly parallelized execution, but is not great for identifying hot spots such as excessive CPU/memory usage — use profiling tools first"
+      - "Some diagnostics tools may interfere with each other; precise memory profiling skews CPU profiles, and goroutine blocking profiling affects scheduler trace; use tools in isolation"
+
+  - name: "Profiling Go Programs (Go blog)"
+    url: "https://go.dev/blog/pprof"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "When CPU profiling is enabled, the Go program stops about 100 times per second and records a sample of the program counters on the currently executing goroutine's stack"
+      - "The memory profiler records information for approximately one block per half megabyte allocated (1-in-524288 sampling rate); these are approximations"
+      - "topN shows flat time (function running, not waiting for a callee); -cum sorts by cumulative time to find expensive callers"
+      - "Each stack sample includes only the bottom 100 stack frames; deeper recursion is truncated and under-attributed"
+
+  - name: "Brendan Gregg, The USE Method"
+    url: "https://www.brendangregg.com/usemethod.html"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Utilization: the average time the resource was busy servicing work; Saturation: the degree to which the resource has extra work it can't service, often queued; Errors: the count of error events"
+      - "For every resource, check utilization, saturation, and errors"
+      - "Resources include software resources such as mutex locks, thread pools, and process capacity"
+      - "The method solves about 80% of server issues with 5% of the effort, directing investigation systematically"
+
+  - name: "benchstat (golang.org/x/perf/cmd/benchstat)"
+    url: "https://pkg.go.dev/golang.org/x/perf/cmd/benchstat"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Benchstat computes statistical summaries and A/B comparisons of Go benchmarks"
+      - "Each benchmark should be run at least 10 times to gather a statistically significant sample of results"
+      - "By default uses non-parametric statistics: median for summaries and the Mann–Whitney U-test for A/B comparisons"
+      - "The p-value measures how likely it is that any differences were due to random chance; ~ means no statistically significant difference detected"
+      - "Uses an ɑ threshold of 0.05, so it is expected to show a difference 5% of the time even if there is none"
+      - "The last (geometric mean) row gives an overall picture of how the benchmarks changed"
+
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Workflow: set performance goals and confirm you're not meeting them; profile; benchmark with representative reproducible workloads; profile again; confirm significance with benchstat; verify latency makes sense"
+      - "Three gates before code: do we have to do this at all (the fastest code is the code that's never run); is this the best algorithm; is this the best implementation"
+      - "Spend effort top-down: be reasonable (algorithms/data structures), be deliberate (Go tweaks), be dangerous (assembly/unsafe)"
+      - "Amdahl: doubling speed in a routine consuming 5% of runtime yields only 2.5% total; focus on bottlenecks consuming 80%+ of runtime"
+      - "Optimization is refactoring that improves performance generally at the cost of readability; premature pessimization counterweight (Herb Sutter)"
+      - "Microbenchmarks help but full system testing is best; match real-world input distributions (quicksort O(n²) on sorted data); issues visible only once deployed at high request rates"
+      - "Proebsting's Law: ~30,000x algorithmic improvement 1991–2008 vs compilers doubling every 18 years"
+
+  - name: "Notes on Programming in C (Rob Pike)"
+    url: "https://www.lysator.liu.se/c/pikestyle.html"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Rule 1: you can't tell where a program is going to spend its time; bottlenecks occur in surprising places; don't put in a speed hack until you've proven that's where the bottleneck is"
+      - "Rule 2: measure; don't tune for speed until you've measured, and even then don't unless one part overwhelms the rest"
+      - "Rule 5: data dominates; with the right data structures the algorithms are almost always self-evident"
+
+  - name: "aclements/perflock"
+    url: "https://github.com/aclements/perflock"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Perflock is a simple locking wrapper for running benchmarks on shared hosts; it acquires a system-wide lock while running command"
+      - "Exclusive mode is the default and prevents any other perflock'd command from running, serializing environment-sensitive benchmarks"
+      - "-governor (default 90%) sets CPU frequency to percent between the min and max while running, pinning the clock below turbo; the governor is restored on release"
+
+  - name: "Gil Tene, How NOT to Measure Latency"
+    url: "https://www.youtube.com/watch?v=lJ8ydIuPFeU"
+    type: talk
+    accessed: "2026-06-26"
+    sections_used:
+      - "Coordinated omission: a closed-loop load generator waits for each request before sending the next, so during a stall it omits the requests that should have been issued, hiding the worst latencies"
+      - "Fix: constant-rate (open-loop) generation with intended-start-time correction; report p99/p999 with HDR-style histograms (wrk2 -R, Vegeta)"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Container-aware GOMAXPROCS: on Linux the runtime considers the cgroup CPU bandwidth limit and defaults GOMAXPROCS to the lower limit, affecting the benchmark environment in containers"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "The Green Tea garbage collector, previously an experiment in Go 1.25, is now enabled by default; re-baseline benchmarks after upgrading"

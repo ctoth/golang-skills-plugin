@@ -1,0 +1,79 @@
+sources:
+  - name: "runtime package — proc.go scheduler header comment"
+    url: "https://go.dev/src/runtime/proc.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "The scheduler's job is to distribute ready-to-run goroutines over worker threads"
+      - "G - goroutine; M - worker thread, or machine; P - processor, a resource that is required to execute Go code"
+      - "M must have an associated P to execute Go code, however it can be blocked or in a syscall w/o an associated P"
+      - "Design doc at https://golang.org/s/go11sched (work-stealing, local/global run queues, spinning threads, syscall handoff)"
+
+  - name: "Scalable Go Scheduler Design Doc (Dmitry Vyukov)"
+    url: "https://golang.org/s/go11sched"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "P (logical processor) owns a local run queue; work-stealing distributes runnable goroutines so all Ps stay busy without one contended global lock"
+      - "Parallelism is bounded by the number of Ps (GOMAXPROCS), not by the number of goroutines or threads"
+
+  - name: "Go 1.4 Release Notes (contiguous stacks, initial stack size)"
+    url: "https://go.dev/doc/go1.4"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "The default starting size for a goroutine's stack in 1.4 has been reduced from 8192 bytes to 2048 bytes"
+      - "When a stack limit is reached, a new, larger stack is allocated, all active frames for the goroutine are copied there, and any pointers into the stack are updated"
+      - "Stacks are no longer segmented, eliminating the hot-split problem; contiguous stacks let stacks start smaller"
+
+  - name: "runtime package — stack.go (_StackMin / stackMin)"
+    url: "https://go.dev/src/runtime/stack.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "stackMin = 2048 — the minimum size of stack used by Go code"
+      - "fixedStack rounds stackMin + stackSystem up to a power of two for the minimum allocation"
+
+  - name: "runtime package documentation (GOMAXPROCS, SetDefaultGOMAXPROCS, env vars, GODEBUG)"
+    url: "https://pkg.go.dev/runtime"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "GOMAXPROCS sets the maximum number of CPUs that can be executing simultaneously and returns the previous setting"
+      - "Default is selected from the number of logical CPUs, the process's CPU affinity mask, and on Linux the process's average CPU throughput limit based on cgroup CPU quota, if any"
+      - "If GODEBUG=containermaxprocs=0 is set and GOMAXPROCS is not set by the environment variable, GOMAXPROCS instead defaults to runtime.NumCPU"
+      - "The runtime periodically updates the default based on changes to the logical CPU count, CPU affinity mask, or cgroup quota; setting GOMAXPROCS env or calling GOMAXPROCS disables automatic updates"
+      - "SetDefaultGOMAXPROCS updates GOMAXPROCS to the runtime default, ignoring the GOMAXPROCS environment variable; restores the automatic updating behavior"
+      - "The GOMAXPROCS variable limits the number of operating system threads that can execute user-level Go code simultaneously; there is no limit to threads blocked in system calls, and those do not count against the GOMAXPROCS limit"
+      - "schedtrace=X emits a single scheduler-state line to stderr every X ms; scheddetail=1 emits detailed multiline info on the scheduler, processors, threads and goroutines"
+
+  - name: "Container-aware GOMAXPROCS in Go 1.25 (Go blog)"
+    url: "https://go.dev/blog/container-aware-gomaxprocs"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "In Go 1.25, GOMAXPROCS takes into account its container environment by default; if running in a container with a CPU limit, GOMAXPROCS defaults to the CPU limit if it is less than the core count"
+      - "Container orchestration may adjust limits on the fly, so Go 1.25 periodically checks the CPU limit and adjusts GOMAXPROCS automatically if it changes"
+      - "These defaults only apply if GOMAXPROCS is otherwise unspecified; setting the env var or calling runtime.GOMAXPROCS behaves as before"
+      - "GOMAXPROCS is a parallelism limit: if GOMAXPROCS=8 Go will never run more than 8 goroutines at a time; CPU limits are a throughput limit on total CPU time per wall-clock period"
+      - "CPU limits can be fractional (e.g. 2.5 CPU) but GOMAXPROCS must be a positive integer; Go always rounds up to enable use of the full CPU limit"
+      - "Throttling completely pauses application execution for the remainder of the throttling period (typically 100ms), causing substantial tail-latency impact vs a lower GOMAXPROCS"
+
+  - name: "Go 1.25 Release Notes (container-aware GOMAXPROCS, GODEBUG toggles)"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "On Linux the runtime considers the cgroup CPU bandwidth limit of the process; if lower than logical CPUs, GOMAXPROCS defaults to the lower limit (corresponds to the Kubernetes CPU limit, not CPU requests)"
+      - "On all OSes the runtime periodically updates GOMAXPROCS if logical CPU count or cgroup CPU bandwidth limit change"
+      - "Both behaviors are automatically disabled if GOMAXPROCS is set via the env var or runtime.GOMAXPROCS; can also be disabled with GODEBUG settings containermaxprocs=0 and updatemaxprocs=0"
+      - "The runtime keeps cached file descriptors for the cgroup files for the process lifetime to read updated limits"
+      - "SetDefaultGOMAXPROCS sets GOMAXPROCS to the runtime default, as if the GOMAXPROCS env var is not set, re-enabling the new default if it was disabled"
+
+  - name: "A Guide to the Go Garbage Collector (GC assist)"
+    url: "https://go.dev/doc/gc-guide"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "User goroutines assisting the GC in response to a high allocation rate is a possible source of latency"
+      - "runtime.gcAssistAlloc: goroutines enter to yield some of their time to assist the GC with scanning and marking; >5% cumulative time indicates the application is out-pacing the GC"

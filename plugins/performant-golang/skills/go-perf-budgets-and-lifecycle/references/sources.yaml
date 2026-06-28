@@ -1,0 +1,67 @@
+sources:
+  - name: "dgryski/go-perfbook (performance.md)"
+    url: "https://github.com/dgryski/go-perfbook"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Workflow step one: set performance goals and confirm you're not meeting them — the basis for an executable performance budget"
+      - "Optimization is refactoring that improves performance generally at the cost of readability — a cost paid after a profile, not during the first draft"
+      - "Premature pessimization (Herb Sutter): don't write code slower than it needs to be when equivalently complex code would be faster — hygiene during build is not premature optimization"
+      - "Microbenchmarks help but full system testing is best; some issues not apparent on your laptop are visible only once deployed at high request rates — CI gates a bench, the SLO is spent in production"
+
+  - name: "Notes on Programming in C (Rob Pike)"
+    url: "https://www.lysator.liu.se/c/pikestyle.html"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "Rule 1: you can't tell where a program spends its time; don't put in a speed hack until you've proven that's where the bottleneck is — the case against optimizing during feature development"
+      - "Rule 5: data dominates; with the right data structures the algorithms are almost always self-evident — the design-time win that is free early and expensive to retrofit"
+
+  - name: "Google SRE Book — Embracing Risk (Error Budgets / SLOs)"
+    url: "https://sre.google/sre-book/embracing-risk/"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "The error budget provides a clear, objective metric that determines how unreliable the service is allowed to be within a single quarter — reliability as a measurable target, the analogy for a latency budget"
+      - "100% is probably never the right reliability target: not only is it impossible to achieve, it's typically more reliability than a service's users want or notice"
+      - "When the budget is large the product developers can take more risks; when the budget is nearly drained they push for more testing or slower push velocity — a budget is spent, not a wall"
+      - "An error budget aligns incentives and emphasizes joint ownership — the reason a visible perf budget aligns the team and survives turnover"
+
+  - name: "Profile-guided optimization (go.dev/doc/pgo)"
+    url: "https://go.dev/doc/pgo"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Degradation will slowly accumulate over time since code is rarely refactored back to its old form, so it is important to collect new profiles regularly to limit source skew from production — PGO refresh is a recurring lifecycle task"
+      - "Typical workflow is a loop: build/release a binary, collect profiles from production, rebuild from the latest source with the production profile, GOTO 2"
+      - "Profiles must be representative of production; collecting profiles directly from the production environment is recommended and is the primary method Go's PGO is designed for"
+      - "As of Go 1.22, building with PGO improves performance by around 2–14% for a representative set of programs"
+
+  - name: "Go 1.26 Release Notes"
+    url: "https://go.dev/doc/go1.26"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "The Green Tea garbage collector, an experiment in Go 1.25, is enabled by default in 1.26 — shifts the GC/allocation/pause baseline, so re-baseline benchmarks after upgrading"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Container-aware GOMAXPROCS: on Linux the runtime considers the cgroup CPU bandwidth limit and defaults GOMAXPROCS to the lower limit — changes parallelism, throughput, and contention numbers in containers, a re-baseline trigger"
+
+  - name: "Go 1.24 Release Notes"
+    url: "https://go.dev/doc/go1.24"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "The built-in map type is reimplemented with Swiss Tables — map performance characteristics change, so map-heavy benchmarks may move on upgrade and need re-baselining"
+
+  - name: "benchstat (golang.org/x/perf/cmd/benchstat)"
+    url: "https://pkg.go.dev/golang.org/x/perf/cmd/benchstat"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Computes statistical summaries and A/B comparisons of Go benchmarks; ~ means no statistically significant difference was detected — read as 'no regression' in a CI gate"
+      - "Each benchmark should be run at least 10 times for a statistically significant sample — the basis of the same-runner PR-vs-base CI comparison (command depth in go-perf-benchmarking-statistics)"

@@ -1,0 +1,68 @@
+sources:
+  - name: "Go runtime — src/runtime/malloc.go (allocator overview)"
+    url: "https://github.com/golang/go/blob/master/src/runtime/malloc.go"
+    type: source
+    accessed: "2026-06-26"
+    local_path: "~/src/go/src/runtime/malloc.go"
+    sections_used:
+      - "lines 6-7: 'This was originally based on tcmalloc, but has diverged quite a bit.'"
+      - "lines 11-13: 'Small allocation sizes (up to and including 32 kB) are rounded to one of about 70 size classes, each of which has its own free set of objects of exactly that size.'"
+      - "lines 17-25: allocator data structures — fixalloc, mheap (8192-byte page granularity), mspan, mcentral (collects all spans of a given size class), mcache (a per-P cache of mspans with free space)"
+      - "lines 27-33: step 1 — round size to a size class, look in this P's mcache, scan free bitmap; 'This can all be done without acquiring a lock.'"
+      - "lines 35-39: step 2 — refill from mcentral; 'Obtaining a whole span amortizes the cost of locking the mcentral.'"
+      - "lines 41-47: step 3 mheap page run; step 4 'at least 1MB' from the OS amortizing the syscall"
+      - "lines 62-63: 'Allocating and freeing a large object uses the mheap directly, bypassing the mcache and mcentral.'"
+      - "lines 1125-1158, 1364: dispatch to mallocgcSmallNoscan vs mallocgcSmallScan{NoHeader,Header} by type pointer-freeness"
+      - "lines 1224-1252: Tiny allocator — combines tiny requests into one 16-byte block; subobjects must be noscan; targets small strings and standalone escaping variables; ~12% fewer allocations and ~20% less heap on a json benchmark"
+
+  - name: "Go runtime — src/internal/runtime/gc/sizeclasses.go (size class table)"
+    url: "https://github.com/golang/go/blob/master/src/internal/runtime/gc/sizeclasses.go"
+    type: source
+    accessed: "2026-06-26"
+    local_path: "~/src/go/src/internal/runtime/gc/sizeclasses.go"
+    sections_used:
+      - "lines 6-24: generated table 'class bytes/obj bytes/span objects tail waste max waste min align' — class 1=8B (87.50% max waste), class 2=16B (43.75%), class 3=24B (8 tail waste, 29.24%), class 4=32B (21.88%), class 5=48B (31.52%), class 18=256B (5.86%)"
+      - "lines 84-96: constants MinHeapAlign=8, MaxSmallSize=32768, NumSizeClasses=68, PageShift=13, MaxObjsPerSpan=1024, TinySize=16, TinySizeClass=2"
+      - "line 98: SizeClassToSize array {0,8,16,24,32,48,64,80,96,112,128,...,32768}"
+
+  - name: "Go runtime — src/runtime/mcache.go (per-P cache)"
+    url: "https://github.com/golang/go/blob/master/src/runtime/mcache.go"
+    type: source
+    accessed: "2026-06-26"
+    local_path: "~/src/go/src/runtime/mcache.go"
+    sections_used:
+      - "lines 14-16: 'Per-thread (in Go, per-P) cache for small objects … No locking needed because it is per-thread (per-P).'"
+      - "line 27: scanAlloc uintptr — 'bytes of scannable heap allocated'"
+      - "lines 29-43: tiny/tinyoffset/tinyAllocs — allocator cache for tiny objects w/o pointers"
+      - "line 48: alloc [numSpanClasses]*mspan — spans to allocate from, indexed by spanClass"
+
+  - name: "Go runtime — src/runtime/mheap.go (spanClass / noscan)"
+    url: "https://github.com/golang/go/blob/master/src/runtime/mheap.go"
+    type: source
+    accessed: "2026-06-26"
+    local_path: "~/src/go/src/runtime/mheap.go"
+    sections_used:
+      - "spanClass doc: 'Each size class has a noscan spanClass and a scan spanClass. The noscan spanClass contains only noscan objects, which do not contain pointers and thus do not need to be scanned by the garbage collector.'"
+      - "numSpanClasses = gc.NumSizeClasses << 1; tinySpanClass = spanClass(tinySizeClass<<1 | 1)"
+      - "makeSpanClass(sizeclass, noscan) and (spanClass).noscan() encode scannability in the low bit"
+
+  - name: "Go runtime — src/runtime/mbitmap.go (heap bits / noscan)"
+    url: "https://github.com/golang/go/blob/master/src/runtime/mbitmap.go"
+    type: source
+    accessed: "2026-06-26"
+    local_path: "~/src/go/src/runtime/mbitmap.go"
+    sections_used:
+      - "spc.noscan() / span.spanclass.noscan() guards: noscan spans carry no heap bitmap and are skipped by the scanner"
+      - "'heapBits called for noscan' throw — noscan spans have no per-object pointer bitmap to walk"
+
+  - name: "A Guide to the Go Garbage Collector (GC Guide)"
+    url: "https://go.dev/doc/gc-guide"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "GC CPU cost model: 'a fixed cost per cycle, and a marginal cost that scales proportionally with the size of the live heap' — 'GC CPU time for cycle N = Fixed CPU time cost per cycle + average CPU time cost per byte * live heap memory found in cycle N'"
+      - "'more pointers means more GC work, because at minimum the GC needs to visit all the pointers in the program.'"
+      - "'the GC must interact with nearly every pointer it sees, so using indices into a slice, for example, instead of pointers, can aid in reducing GC costs.'"
+      - "'Pointer-free values are segregated from other values. As a result, it may be advantageous to eliminate pointers from data structures that do not strictly need them, as this reduces the cache pressure the GC exerts on the program.'"
+      - "'GC CPU costs are largely determined by allocation rate and the cost per byte to scan memory.'"
+      - "Scannable content: strings, slices, channels, maps, and interface values all contain memory addresses the GC must trace"

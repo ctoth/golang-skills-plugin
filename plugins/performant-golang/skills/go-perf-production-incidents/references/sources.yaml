@@ -1,0 +1,92 @@
+# Source provenance for go-perf-production-incidents.
+# Each entry: the authority, what it backs in the skill, and when it was accessed.
+
+sources:
+  - id: gc-guide
+    title: "A Guide to the Go Garbage Collector"
+    url: https://go.dev/doc/gc-guide
+    accessed: "2026-06-26"
+    authority: "Official Go documentation (go.dev)"
+    backs:
+      - "GOMEMLIMIT is a SOFT limit; the runtime makes no guarantee under all circumstances."
+      - "Thrashing: 'the program fails to make reasonable progress due to constant GC cycles ... it effectively stalls the program.'"
+      - "'In many cases, an indefinite stall is worse than an out-of-memory condition, which tends to result in a much faster failure.'"
+      - "Do NOT set a memory limit to avoid OOM when already close to the environment's memory limits."
+      - "Use the limit when the Go program is the only thing in a fixed-memory container; leave 5-10% headroom for memory the runtime is unaware of."
+      - "The ~50% GC CPU limit / 2*GOMAXPROCS window backstop against thrashing (worst case ~2x slowdown)."
+
+  - id: flight-recorder
+    title: "More predictable benchmarking with testing.B.Loop / Flight Recording in Go 1.25 (The Go Blog: Flight Recording)"
+    url: https://go.dev/blog/flight-recorder
+    accessed: "2026-06-26"
+    authority: "Official Go blog (go.dev)"
+    backs:
+      - "The flight recorder buffers the last few seconds of execution trace in memory in a ring buffer."
+      - "Capture-at-the-spike: snapshot AFTER the problem is detected — 'the power of hindsight.'"
+      - "'By the time it happens it's already too late to call Start!' — motivation for continuous flight recording in long-running services."
+      - "Config: trace.NewFlightRecorder with MinAge (~2x the event window) and MaxBytes; fr.Start(); fr.WriteTo(f); fr.Enabled()."
+      - "Example trigger: snapshot if time.Since(start) > 100ms; only the first call has effect."
+
+  - id: net-http-pprof
+    title: "net/http/pprof package documentation"
+    url: https://pkg.go.dev/net/http/pprof
+    accessed: "2026-06-26"
+    authority: "Official Go package documentation (pkg.go.dev)"
+    backs:
+      - "Handlers registered under /debug/pprof/; package imported for its registration side effect."
+      - "Available profiles: heap, goroutine, profile (CPU), allocs, block, mutex, threadcreate."
+      - "Fetch: `go tool pprof http://host/debug/pprof/heap`; CPU via /debug/pprof/profile?seconds=N."
+    notes: >
+      The page does NOT itself contain the "don't expose on a public port / use a
+      private admin mux" warning. That exposure discipline is stated in the skill as
+      experiential judgment and routed to go-perf-pprof-profiling for depth.
+
+  - id: runtime-pprof
+    title: "runtime/pprof package documentation"
+    url: https://pkg.go.dev/runtime/pprof
+    accessed: "2026-06-26"
+    authority: "Official Go package documentation (pkg.go.dev)"
+    backs:
+      - "'goroutine' profile = 'stack traces of all current goroutines' — the leak diagnostic."
+      - "Heap profile tracks allocation sites for all live objects; pprof defaults to -inuse_space (live, scaled by size)."
+      - "allocs profile defaults to -alloc_space (cumulative bytes since program start)."
+      - "debug=2 on the goroutine profile prints stacks as on an unrecovered panic; debug=1 is the readable text form."
+
+  - id: diagnostics
+    title: "Diagnostics"
+    url: https://go.dev/doc/diagnostics
+    accessed: "2026-06-26"
+    authority: "Official Go documentation (go.dev)"
+    backs:
+      - "A CPU profile 'determines where a program spends its time while actively consuming CPU cycles (as opposed to while sleeping or waiting for I/O)' — blind to off-CPU time."
+      - "Use diagnostics in isolation: 'precise memory profiling skews CPU profiles.'"
+      - "The tracer is for understanding goroutine execution / poorly parallelized execution, not hot-spot CPU/memory."
+
+  - id: sre-troubleshooting
+    title: "Site Reliability Engineering — Effective Troubleshooting"
+    url: https://sre.google/sre-book/effective-troubleshooting/
+    accessed: "2026-06-26"
+    authority: "Google SRE Book (methodology, not Go-specific — cited as incident discipline)"
+    backs:
+      - "'Your first response in a major outage may be to start troubleshooting and try to find a root cause as quickly as possible. Ignore that instinct!'"
+      - "'Stopping the bleeding should be your first priority; you aren't helping your users if the system dies while you're root-causing.'"
+      - "Avoid latching onto past problems as the cause; 'correlation is not causation.'"
+
+  - id: sre-managing-incidents
+    title: "Site Reliability Engineering — Managing Incidents"
+    url: https://sre.google/sre-book/managing-incidents/
+    accessed: "2026-06-26"
+    authority: "Google SRE Book (methodology, not Go-specific — cited as incident discipline)"
+    backs:
+      - "'Stop the bleeding, restore service, and preserve the evidence for root-causing.'"
+      - "Clear command / role separation during an incident."
+
+experiential_judgment:
+  # Stated plainly in the skill WITHOUT a citation because they are on-call craft, not doc facts.
+  - "Dashboard shape reading: sawtooth RSS = working set / limit-too-low; monotonic climb = leak."
+  - "Capture profiles from the SICK instance before any restart; cordon one sick replica for forensics."
+  - "Mount pprof on a private admin listener (127.0.0.1) separate from the public mux."
+  - "Take profiles one at a time during an incident; prefer goroutine debug=1 over debug=2."
+  - "A monotonic memory climb is a goroutine leak until the goroutine profile proves otherwise."
+  - "Lowering allocation rate is usually the dominant tail-latency lever, not a GC knob."
+  - "Close every incident with a regression gate (alloc/goroutine budget or CI benchmark)."

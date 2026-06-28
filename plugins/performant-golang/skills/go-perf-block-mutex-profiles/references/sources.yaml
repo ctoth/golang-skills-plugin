@@ -1,0 +1,62 @@
+sources:
+  - name: "runtime.SetBlockProfileRate (pkg.go.dev/runtime)"
+    url: "https://pkg.go.dev/runtime#SetBlockProfileRate"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "func SetBlockProfileRate(rate int) controls the fraction of goroutine blocking events reported in the blocking profile"
+      - "The profiler aims to sample an average of one blocking event per rate nanoseconds spent blocked (rate is nanoseconds, not a count)"
+      - "To include every blocking event, pass rate = 1; to turn off profiling entirely, pass rate <= 0"
+    notes: "Cross-checked against the cloned Go tip source src/runtime/mprof.go (SetBlockProfileRate, lines ~477-498): rate==1 is special-cased to profile everything, rate<=0 disables."
+
+  - name: "runtime.SetMutexProfileFraction (pkg.go.dev/runtime)"
+    url: "https://pkg.go.dev/runtime#SetMutexProfileFraction"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "func SetMutexProfileFraction(rate int) int controls the fraction of mutex contention events reported in the mutex profile"
+      - "On average 1/rate events are reported; the previous rate is returned (count-based fraction, not nanoseconds)"
+      - "To turn off profiling entirely, pass rate 0; to just read the current rate, pass rate < 0"
+    notes: "Cross-checked against src/runtime/mprof.go (SetMutexProfileFraction, lines ~812-826): rate<0 returns current rate without changing it; sampling is cheaprand64()%rate==0."
+
+  - name: "runtime/pprof (pkg.go.dev/runtime/pprof)"
+    url: "https://pkg.go.dev/runtime/pprof"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Predefined profiles: goroutine (stack traces of all current goroutines), goroutineleak (stack traces of all leaked goroutines), block (stack traces that led to blocking on synchronization primitives), mutex (stack traces of holders of contended mutexes)"
+      - "Block profile tracks time blocked on sync.Mutex/RWMutex/WaitGroup/Cond and channel send/receive/select; stack corresponds to the location that blocked (e.g. sync.Mutex.Lock); value is cumulative time blocked, subject to SetBlockProfileRate"
+      - "Mutex profile: stack traces correspond to the end of the critical section causing contention (reported at sync.Mutex.Unlock); sample values are approximate cumulative time other goroutines spent waiting; 1s lock with 5 waiters reports 5s of contention"
+      - "Profile.WriteTo(w, debug): debug=1 legacy text with counts; debug=2 prints goroutine stacks in the panic-death form"
+      - "Predefined profiles maintain themselves and panic on an explicit Profile.Add or Profile.Remove"
+    notes: "Block/mutex/goroutine descriptions and the goroutineleak predefined profile confirmed in the cloned Go tip source src/runtime/pprof/pprof.go (lines 106-172, 193-197); goroutineleak runs a leak-detection GC cycle and filters to proven-unreachable goroutines (Go 1.26)."
+
+  - name: "net/http/pprof (pkg.go.dev/net/http/pprof)"
+    url: "https://pkg.go.dev/net/http/pprof"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Registers /debug/pprof/block (goroutine blocking profile), /debug/pprof/mutex (holders of contended mutexes), /debug/pprof/goroutine"
+      - "The block profile is available only after calling runtime.SetBlockProfileRate in your program; the mutex profile only after calling runtime.SetMutexProfileFraction — the package does not enable them for you"
+      - "Query params: debug=N (N=0 binary default, N>0 plaintext); seconds=N returns a delta profile for block/goroutine/mutex/heap/allocs/threadcreate"
+
+  - name: "Diagnostics (go.dev)"
+    url: "https://go.dev/doc/diagnostics"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Block profile shows where goroutines block waiting on synchronization primitives (including timer channels); not enabled by default — use runtime.SetBlockProfileRate"
+      - "Mutex profile reports lock contentions; use when CPU is not fully utilized due to mutex contention; not enabled by default — see runtime.SetMutexProfileFraction"
+      - "Goroutine profile reports stack traces of all current goroutines"
+      - "CPU profile determines where a program spends its time while actively consuming CPU cycles (as opposed to while sleeping or waiting for I/O) — blind to off-CPU waits"
+      - "Some diagnostics tools may interfere with each other; precise memory profiling skews CPU profiles and goroutine blocking profiling affects scheduler trace; use tools in isolation"
+
+  - name: "Go runtime source — src/runtime/mprof.go and src/runtime/pprof/pprof.go"
+    url: "https://github.com/golang/go/blob/master/src/runtime/mprof.go"
+    type: source
+    accessed: "2026-06-26"
+    sections_used:
+      - "mprof.go SetBlockProfileRate doc comment: 'sample an average of one blocking event per rate nanoseconds spent blocked'; rate==1 -> profile everything; rate<=0 -> disable"
+      - "mprof.go SetMutexProfileFraction doc comment: 'On average 1/rate events are reported. The previous rate is returned.'; rate<0 returns current without change"
+      - "pprof.go predefined-profile list includes goroutineleak (Go 1.26); writeGoroutineLeak runs leak-detection GC then filters the goroutine profile to leaked goroutines"
+    notes: "Read from the user's local clone at C:/Users/Q/src/go (tip, commit dated 2026-06-25, effectively 1.26 dev). goroutineleak is a 1.26 addition; cite as 'Go 1.26'."

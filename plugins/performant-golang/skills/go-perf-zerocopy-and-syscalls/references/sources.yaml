@@ -1,0 +1,113 @@
+# Source provenance for go-perf-zerocopy-and-syscalls.
+# Every claim in SKILL.md and common-mistakes.md traces to one of these.
+# Go source quotes are from a local checkout of golang/go at commit
+# 76d509e948d3a6e663936b7860444799efa82fe0 (2026-06-25), tip of master,
+# corresponding to the Go 1.26 development tree.
+
+sources:
+  - id: io-copy
+    title: "io.Copy / io.CopyBuffer / ReaderFrom / WriterTo"
+    url: https://pkg.go.dev/io#Copy
+    accessed: "2026-06-26"
+    supports:
+      - "io.Copy uses src.WriteTo(dst) if src implements WriterTo; otherwise dst.ReadFrom(src) if dst implements ReaderFrom."
+      - "CopyBuffer: if src implements WriterTo or dst implements ReaderFrom, the staging buf is not used."
+
+  - id: net-tcpsock-posix
+    title: "src/net/tcpsock_posix.go — (*TCPConn).readFrom / writeTo dispatch"
+    url: https://cs.opensource.google/go/go/+/master:src/net/tcpsock_posix.go
+    local_path: src/net/tcpsock_posix.go
+    accessed: "2026-06-26"
+    supports:
+      - "(*TCPConn).readFrom tries spliceFrom (socket->socket), then sendFile (file->socket), then genericReadFrom (userspace fallback)."
+      - "(*TCPConn).writeTo tries spliceTo, then genericWriteTo."
+
+  - id: net-sendfile
+    title: "src/net/sendfile.go — sendFile"
+    url: https://cs.opensource.google/go/go/+/master:src/net/sendfile.go
+    local_path: src/net/sendfile.go
+    accessed: "2026-06-26"
+    quote: "sendFile copies the contents of r to c using the sendfile system call to minimize copies."
+    supports:
+      - "sendFile requires r to be a syscall.Conn (an *os.File qualifies); the assertion fails for a bufio.Reader wrapper -> fallback to genericReadFrom."
+      - "*io.LimitedReader is unwrapped, so io.Copy(conn, io.LimitReader(file, n)) still uses sendfile."
+
+  - id: poll-sendfile-unix
+    title: "src/internal/poll/sendfile_unix.go — poll.SendFile -> syscall.Sendfile"
+    url: https://cs.opensource.google/go/go/+/master:src/internal/poll/sendfile_unix.go
+    local_path: src/internal/poll/sendfile_unix.go
+    accessed: "2026-06-26"
+    quote: "SendFile wraps the sendfile system call. It copies data from src (a file descriptor) to dstFD..."
+    supports:
+      - "On linux/android sendFileChunk calls syscall.Sendfile(dst, src, offset, size)."
+
+  - id: net-splice-linux
+    title: "src/net/splice_linux.go — spliceFrom / spliceTo"
+    url: https://cs.opensource.google/go/go/+/master:src/net/splice_linux.go
+    local_path: src/net/splice_linux.go
+    accessed: "2026-06-26"
+    quote: "spliceFrom transfers data from r to c using the splice system call to minimize copies from and to userspace. c must be a TCP connection."
+    supports:
+      - "spliceFrom only engages for *TCPConn or stream-oriented *UnixConn sources; it unwraps *io.LimitedReader."
+
+  - id: poll-splice-linux
+    title: "src/internal/poll/splice_linux.go — poll.Splice"
+    url: https://cs.opensource.google/go/go/+/master:src/internal/poll/splice_linux.go
+    local_path: src/internal/poll/splice_linux.go
+    accessed: "2026-06-26"
+    quote: "Splice transfers at most remain bytes of data from src to dst, using the splice system call to minimize copies of data from and to userspace. ... src and dst must both be stream-oriented sockets."
+    supports:
+      - "Splice uses a kernel pipe buffer; maxSpliceSize is 1MB (default max pipe buffer)."
+
+  - id: os-zero-copy-linux
+    title: "src/os/zero_copy_linux.go — (*File).readFrom / writeTo / copyFileRange / spliceToFile"
+    url: https://cs.opensource.google/go/go/+/master:src/os/zero_copy_linux.go
+    local_path: src/os/zero_copy_linux.go
+    accessed: "2026-06-26"
+    supports:
+      - "io.Copy(dstFile, srcFile) -> (*File).readFrom -> copyFileRange first, then spliceToFile."
+      - "(*File).writeTo uses poll.SendFile when the writer is a TCP/Unix stream socket (isUnixOrTCP)."
+      - "O_APPEND destination files disable zero-copy: readFrom returns early when f.appendMode is set."
+
+  - id: poll-copy-file-range-linux
+    title: "src/internal/poll/copy_file_range_linux.go — copy_file_range gating"
+    url: https://cs.opensource.google/go/go/+/master:src/internal/poll/copy_file_range_linux.go
+    local_path: src/internal/poll/copy_file_range_linux.go
+    accessed: "2026-06-26"
+    quote: "copy_file_range(2) is broken in various ways on kernels older than 5.3 ... return unix.KernelVersionGE(5, 3)"
+    supports:
+      - "copy_file_range requires kernel >= 5.3; on ENOSYS/EXDEV/EINVAL/EOPNOTSUPP it reports handled=false and the caller falls back."
+
+  - id: net-buffers
+    title: "net.Buffers — writev batch write"
+    url: https://pkg.go.dev/net#Buffers
+    accessed: "2026-06-26"
+    quote: "Buffers contains zero or more runs of bytes to write. On certain machines, for certain types of connections, this is optimized into an OS-specific batch write operation (such as \"writev\")."
+    supports:
+      - "Buffers is type [][]byte; WriteTo implements io.WriterTo."
+      - "WriteTo modifies the slice v as well as v[i] (consumes Buffers in place); do not reuse after a partial write."
+
+  - id: net-writev-unix
+    title: "src/net/writev_unix.go + src/internal/poll/writev.go — (*FD).Writev"
+    url: https://cs.opensource.google/go/go/+/master:src/net/writev_unix.go
+    local_path: src/net/writev_unix.go
+    accessed: "2026-06-26"
+    supports:
+      - "(*conn).writeBuffers -> (*netFD).writeBuffers -> (*poll.FD).Writev -> writev syscall."
+      - "Writev builds an iovec array, up to maxVec=1024 iovecs per writev call (16 on AIX/Solaris)."
+
+  - id: exp-mmap
+    title: "golang.org/x/exp/mmap — ReaderAt"
+    url: https://pkg.go.dev/golang.org/x/exp/mmap
+    accessed: "2026-06-26"
+    quote: "Open memory-maps the named file for reading. ... clients can execute parallel ReadAt calls, but it is not safe to call Close and reading methods concurrently."
+    supports:
+      - "ReaderAt provides At(i) byte, ReadAt (io.ReaderAt), Len, Close over a memory-mapped file."
+      - "A read after Close (unmap) is a segfault, not a Go panic; lifetime is the caller's responsibility."
+
+  - id: methodology-framing
+    title: "Reach-low-only-when-measured framing (sibling skills)"
+    url: https://go.dev/doc/diagnostics
+    accessed: "2026-06-26"
+    supports:
+      - "Most services should use bufio + io.Copy and never touch raw syscalls; profile (strace -c / CPU profile) before optimizing at the OS boundary."

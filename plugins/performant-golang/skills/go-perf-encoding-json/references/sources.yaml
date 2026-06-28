@@ -1,0 +1,67 @@
+sources:
+  - name: "encoding/json (pkg.go.dev)"
+    url: "https://pkg.go.dev/encoding/json"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Marshal returns the JSON encoding of v — returns a freshly allocated ([]byte, error) on every call"
+      - "An Encoder writes JSON values to an output stream; NewEncoder returns a new encoder that writes to w; Encode writes the JSON encoding of v to the stream, with insignificant space elided, followed by a newline"
+      - "A Decoder reads and decodes JSON values from an input stream; NewDecoder reads from r; the decoder introduces its own buffering and may read beyond the JSON values requested"
+      - "Token returns the next JSON token in the input stream (nil, io.EOF at end); More reports whether there is another element in the current array or object being parsed"
+      - "RawMessage is a raw encoded JSON value; it implements Marshaler and Unmarshaler and can be used to delay JSON decoding or precompute a JSON encoding"
+      - "To unmarshal JSON into an interface value, Unmarshal stores: bool for booleans, float64 for numbers, string for strings, []any for arrays, map[string]any for objects, nil for null"
+      - "UseNumber causes the Decoder to unmarshal a number into an interface value as a Number instead of as a float64"
+
+  - name: "Experimental JSON in Go 1.25 (Go blog, jsonv2-exp)"
+    url: "https://go.dev/blog/jsonv2-exp"
+    type: article
+    accessed: "2026-06-26"
+    sections_used:
+      - "To use them, build your code with GOEXPERIMENT=jsonv2 set in your environment or with the goexperiment.jsonv2 build tag"
+      - "The jsontext package provides functionality for interacting with JSON at a syntactic level ... it does not depend on Go reflection (Encoder/Decoder with WriteToken/ReadToken/WriteValue/ReadValue)"
+      - "Building on the jsontext package, we now introduce the experimental encoding/json/v2 package, designed to fix the aforementioned problems while remaining familiar to users of v1"
+      - "The Unmarshal performance of v2 is significantly faster than v1, with benchmarks demonstrating improvements of up to 10x; the Marshal performance of v2 is roughly at parity with v1"
+      - "MarshalEncode/UnmarshalDecode operate on a jsontext.Encoder/Decoder; MarshalerTo (MarshalJSONTo) and UnmarshalerFrom (UnmarshalJSONFrom) interfaces stream custom types"
+      - "We want to avoid two separate JSON implementations, so it is critical that under the hood v1 is implemented in terms of v2; under the jsonv2 experiment the underlying implementation of v1 is completely different — GOEXPERIMENT=jsonv2 go test ./... should pass with nothing new failing"
+      - "The experimental packages are not visible by default and may undergo future API changes; the nature of an experiment is that the API is unstable and may change in the future"
+      - "Becoming an experiment in Go 1.25 is a significant milestone on the road to formally adopting jsontext and json/v2 into the standard library (announcement dated 9 September 2025)"
+
+  - name: "encoding/json/v2 (pkg.go.dev)"
+    url: "https://pkg.go.dev/encoding/json/v2"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "This package (encoding/json/v2) is experimental, and not subject to the Go 1 compatibility promise. It only exists when building with the GOEXPERIMENT=jsonv2 environment variable set. Most users should use encoding/json"
+      - "Marshal(in any, opts ...Options) (out []byte, err error); Unmarshal(in []byte, out any, opts ...Options); both accept a variadic list of Options"
+      - "MarshalEncode(out *jsontext.Encoder, in any, opts ...Options); UnmarshalDecode(in *jsontext.Decoder, out any, opts ...Options); MarshalWrite(io.Writer); UnmarshalRead(io.Reader) consumes the entirety of the reader until io.EOF"
+      - "For performance, it is recommended that Marshal be passed a non-nil pointer to the value"
+      - "Behavior differences from v1: rejects invalid UTF-8 by default, rejects duplicate names, case-sensitive matching by default, RejectUnknownMembers option (these are correctness, owned by go-json)"
+
+  - name: "Go 1.25 Release Notes"
+    url: "https://go.dev/doc/go1.25"
+    type: specification
+    accessed: "2026-06-26"
+    sections_used:
+      - "Go 1.25 includes a new, experimental JSON implementation, which can be enabled by setting the environment variable GOEXPERIMENT=jsonv2 at build time"
+      - "When the jsonv2 GOEXPERIMENT is enabled, the encoding/json package uses the new JSON implementation; marshaling and unmarshaling behavior is unaffected, but the text of errors returned by package functions may change"
+      - "The new implementation performs substantially better under many scenarios; in general, encoding performance is at parity between the implementations and decoding is substantially faster in the new one"
+      - "See github.com/go-json-experiment/jsonbench for more detailed analysis"
+
+  - name: "mailru/easyjson"
+    url: "https://github.com/mailru/easyjson"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "Package easyjson provides a fast and easy way to marshal/unmarshal Go structs to/from JSON without the use of reflection (code generation; produces a <file>_easyjson.go)"
+      - "easyjson also generates MarshalJSON and UnmarshalJSON funcs compatible with the standard json.Marshaler and json.Unmarshaler interfaces"
+      - "In performance tests, easyjson outperforms the standard encoding/json package by a factor of 4-5x, and other JSON encoding packages by a factor of 2-3x"
+
+  - name: "json-iterator/go (jsoniter)"
+    url: "https://github.com/json-iterator/go"
+    type: documentation
+    accessed: "2026-06-26"
+    sections_used:
+      - "A high-performance 100% compatible drop-in replacement of encoding/json"
+      - "Decoding benchmark: standard library 35510 ns/op, 1960 B/op, 99 allocs/op; jsoniter 5623 ns/op, 160 B/op, 3 allocs/op"
+      - "Encoding benchmark: standard library 2213 ns/op, 712 B/op, 5 allocs/op; jsoniter 837 ns/op, 384 B/op, 4 allocs/op"
+      - "Always benchmark with your own workload. The result depends heavily on the data input"
