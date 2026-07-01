@@ -1,0 +1,35 @@
+{
+  "name": "golang",
+  "version": "0.1.0",
+  "description": "Go code-quality skills for idiomatic error handling, concurrency safety, interface design, generics, testing, modules, performance, and more.",
+  "author": {
+    "name": "Q"
+  },
+  "repository": "https://github.com/ctoth/golang-skills-plugin",
+  "license": "MIT",
+  "keywords": [
+    "go",
+    "golang",
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "antigravity"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Golang",
+    "shortDescription": "Idiomatic modern Go skills",
+    "longDescription": "Reusable Go code-quality skills covering error handling, concurrency, interfaces, generics, testing, modules, project layout, JSON, logging, time, and static analysis.",
+    "developerName": "Q",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Use Golang to review this Go change.",
+      "Use Golang while editing this Go package.",
+      "Use Golang to explain this Go code."
+    ],
+    "brandColor": "#00ADD8"
+  }
+}

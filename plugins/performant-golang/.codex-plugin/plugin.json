@@ -1,0 +1,36 @@
+{
+  "name": "performant-golang",
+  "version": "0.1.0",
+  "description": "Deep Go performance skills for measure-first methodology, benchmarking statistics, profiling, tracing, escape analysis, GC tuning, layout, contention, and production incidents.",
+  "author": {
+    "name": "Q"
+  },
+  "repository": "https://github.com/ctoth/golang-skills-plugin",
+  "license": "MIT",
+  "keywords": [
+    "go",
+    "golang",
+    "performance",
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "antigravity"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Performant Golang",
+    "shortDescription": "Deep Go performance skills",
+    "longDescription": "Reusable Go performance-engineering skills covering methodology, benchmark statistics, pprof, execution tracing, runtime metrics, escape analysis, inlining, allocation, GC tuning, data layout, contention, tail latency, and incident response.",
+    "developerName": "Q",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Use Performant Golang to plan this optimization.",
+      "Use Performant Golang to review this hot path.",
+      "Use Performant Golang to analyze this benchmark."
+    ],
+    "brandColor": "#00ADD8"
+  }
+}
