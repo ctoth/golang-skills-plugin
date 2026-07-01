@@ -1,6 +1,6 @@
 # golang-skills
 
-A Claude Code marketplace with two plugins of agent skills for Go:
+A cross-agent skill marketplace with two plugins of agent skills for Go:
 
 - **`golang`** — 25 skills for writing and reviewing idiomatic, modern Go (1.21–1.26).
 - **`performant-golang`** — 34 deep performance-engineering skills, the layer beneath `go-performance`.
@@ -9,7 +9,9 @@ Each skill is a focused guide on one area. Skills auto-invoke when you write or 
 
 ## Install
 
-This repo is a Claude Code marketplace. Add it, then install whichever plugin you want:
+### Claude Code
+
+This repo remains a Claude Code marketplace. Add it, then install whichever plugin you want:
 
 ```
 /plugin marketplace add ctoth/golang-skills-plugin
@@ -23,7 +25,31 @@ Or point at a local clone:
 /plugin marketplace add /path/to/golang-skills-plugin
 ```
 
-Skills work in Claude Code, Codex CLI, and Gemini CLI.
+### Codex
+
+Codex can use the native plugin manifests in each plugin root:
+
+```
+codex plugin marketplace add ctoth/golang-skills-plugin
+```
+
+For a local clone, point Codex at the repo root:
+
+```
+codex plugin marketplace add /path/to/golang-skills-plugin
+```
+
+The Codex marketplace is `.agents/plugins/marketplace.json`; each plugin also has a native `.codex-plugin/plugin.json`.
+
+### Antigravity
+
+Antigravity consumes the same open Agent Skills format directly from skill folders. Install the skill folders you want into one of Antigravity's skill locations:
+
+- Project scope: copy or link `plugins/golang/skills/<skill-name>/` or `plugins/performant-golang/skills/<skill-name>/` into `<project-root>/.agents/skills/`.
+- Global Antigravity scope: copy or link selected skill folders into `~/.gemini/config/skills/`.
+- Antigravity CLI global scope: copy or link selected skill folders into `~/.gemini/antigravity-cli/skills/`.
+
+Do not edit the copied skill contents; the canonical source remains under `plugins/*/skills/` in this repository.
 
 ## `golang` skills
 
@@ -99,10 +125,12 @@ The deep performance-engineering layer. `go-performance` in the `golang` plugin 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   marketplace manifest (lists both plugins)
+.claude-plugin/marketplace.json   Claude marketplace manifest (lists both plugins)
+.agents/plugins/marketplace.json  Codex marketplace manifest (lists both plugins)
 plugins/
   golang/
-    .claude-plugin/plugin.json    plugin manifest
+    .claude-plugin/plugin.json    Claude plugin manifest
+    .codex-plugin/plugin.json     Codex plugin manifest
     skills/<skill-name>/
       SKILL.md                    the guide (frontmatter + body)
       references/
