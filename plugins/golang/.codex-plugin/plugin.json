@@ -1,7 +1,7 @@
 {
   "name": "golang",
   "version": "0.1.0",
-  "description": "Go code-quality skills for idiomatic error handling, concurrency safety, interface design, generics, testing, modules, performance, and more.",
+  "description": "Go code-quality skills covering errors, concurrency, interfaces, generics, testing, modules, and performance.",
   "author": {
     "name": "Q"
   },
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Golang",
-    "shortDescription": "Idiomatic modern Go skills",
-    "longDescription": "Reusable Go code-quality skills covering error handling, concurrency, interfaces, generics, testing, modules, project layout, JSON, logging, time, and static analysis.",
+    "shortDescription": "Go code-quality skills",
+    "longDescription": "Go code-quality skills covering errors, concurrency, interfaces, generics, testing, modules, project layout, JSON, logging, time, and static analysis.",
     "developerName": "Q",
     "category": "Developer Tools",
     "capabilities": [
