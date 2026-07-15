@@ -45,6 +45,22 @@ Claude Code still uses the existing `.claude-plugin/marketplace.json` and each p
 
 Implication for this repo: additive packaging only. Keep `.claude-plugin/marketplace.json` and `plugins/*/.claude-plugin/plugin.json` intact, add Codex-native metadata beside them, and document Antigravity direct folder install.
 
+### 6. Codex marketplace registration and plugin installation are separate
+
+The Codex CLI accepts either a local repository path or an `owner/repo` source
+with `codex plugin marketplace add`. That command registers the marketplace but
+does not install its plugins. Installation is a second command using the plugin
+and marketplace names from `.agents/plugins/marketplace.json`:
+
+```text
+codex plugin add <plugin>@<marketplace>
+```
+
+Implication for this repo: Codex installation instructions must register the
+marketplace and then explicitly install both `golang@golang-skills-marketplace`
+and `performant-golang@golang-skills-marketplace`. Verification must distinguish
+an available plugin from one whose status is `installed, enabled`.
+
 ## Resulting Repository Shape
 
 ```text
@@ -67,3 +83,4 @@ plugins/
 - Run the Codex plugin validator against each plugin root.
 - Verify the Claude manifests still exist and still list both original plugin sources.
 - Verify README install instructions name Claude Code, Codex, and Antigravity separately.
+- Register the local Codex marketplace, install each plugin, and verify both are reported as `installed, enabled`.

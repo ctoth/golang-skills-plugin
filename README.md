@@ -31,15 +31,21 @@ Codex can use the native plugin manifests in each plugin root:
 
 ```
 codex plugin marketplace add ctoth/golang-skills-plugin
+codex plugin add golang@golang-skills-marketplace
+codex plugin add performant-golang@golang-skills-marketplace
 ```
 
 For a local clone, point Codex at the repo root:
 
 ```
 codex plugin marketplace add /path/to/golang-skills-plugin
+codex plugin add golang@golang-skills-marketplace
+codex plugin add performant-golang@golang-skills-marketplace
 ```
 
-The Codex marketplace is `.agents/plugins/marketplace.json`; each plugin also has a native `.codex-plugin/plugin.json`.
+`marketplace add` registers the repository; each `plugin add` command installs one
+of its plugins. The Codex marketplace is `.agents/plugins/marketplace.json`; each
+plugin also has a native `.codex-plugin/plugin.json`.
 
 ### Antigravity
 
