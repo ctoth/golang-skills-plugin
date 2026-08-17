@@ -1,4 +1,17 @@
 # Common Project-Layout Mistakes
+## Contents
+
+- [1. A deep pkg/internal/api tree for a tiny program](#1-a-deep-pkginternalapi-tree-for-a-tiny-program)
+- [2. The util / common / helpers grab-bag](#2-the-util-common-helpers-grab-bag)
+- [3. MVC layer split (models/, controllers/, services/)](#3-mvc-layer-split-models-controllers-services)
+- [4. Fat main with all the logic (untestable)](#4-fat-main-with-all-the-logic-untestable)
+- [5. Treating golang-standards/project-layout as official](#5-treating-golang-standardsproject-layout-as-official)
+- [6. A package named for what it contains, not what it does](#6-a-package-named-for-what-it-contains-not-what-it-does)
+- [7. Not using internal/ to hide an API you don't want to support](#7-not-using-internal-to-hide-an-api-you-dont-want-to-support)
+- [8. An import cycle from a wrong package boundary](#8-an-import-cycle-from-a-wrong-package-boundary)
+- [9. Stutter — repeating the package name in the type, or a redundant wrapper package](#9-stutter-repeating-the-package-name-in-the-type-or-a-redundant-wrapper-package)
+- [10. Reaching for pkg/ by reflex](#10-reaching-for-pkg-by-reflex)
+
 
 Anti-patterns in LLM-generated Go project structure, each with a wrong/right directory tree or package decision and a primary-source citation. The policy root is `go-idiomatic-discipline` (over-structuring is its axis 2); package *names* are owned by `go-naming-and-style`; the module that contains the layout is owned by `go-modules-and-versioning`. The one official source of layout guidance is [go.dev/doc/modules/layout](https://go.dev/doc/modules/layout).
 

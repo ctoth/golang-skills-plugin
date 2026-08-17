@@ -1,4 +1,16 @@
 # Common OS-Tooling Mistakes
+## Contents
+
+- [1. Dropping to perf before trying pprof](#1-dropping-to-perf-before-trying-pprof)
+- [2. Optimizing a hot loop's arithmetic when the real cost is a memory stall](#2-optimizing-a-hot-loops-arithmetic-when-the-real-cost-is-a-memory-stall)
+- [3. Reading a flame graph's x-axis as elapsed time](#3-reading-a-flame-graphs-x-axis-as-elapsed-time)
+- [4. Not knowing pprof has its own flame graph (installing extra tooling needlessly)](#4-not-knowing-pprof-has-its-own-flame-graph-installing-extra-tooling-needlessly)
+- [5. Blaming the algorithm for a non-scaling parallel benchmark instead of checking false sharing](#5-blaming-the-algorithm-for-a-non-scaling-parallel-benchmark-instead-of-checking-false-sharing)
+- [6. Claiming a bufio fix worked without counting syscalls](#6-claiming-a-bufio-fix-worked-without-counting-syscalls)
+- [7. Using strace to time a hot path](#7-using-strace-to-time-a-hot-path)
+- [8. Reporting perf/benchmark numbers from an unpinned machine](#8-reporting-perfbenchmark-numbers-from-an-unpinned-machine)
+- [9. Profiling Go under perf with broken stacks (no frame pointers / preemption noise)](#9-profiling-go-under-perf-with-broken-stacks-no-frame-pointers-preemption-noise)
+
 
 OS-level performance tooling is the layer *beneath* Go's own diagnostics — Linux `perf`, flame graphs,
 `perf c2c`, bpftrace/bcc, `strace`, perflock. LLMs reach for it at the wrong time (too early, or never),

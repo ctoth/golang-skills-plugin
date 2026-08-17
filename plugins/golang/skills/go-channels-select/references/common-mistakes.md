@@ -1,4 +1,17 @@
 # Common Go Channel & Select Mistakes
+## Contents
+
+- [1. Closing a channel from the receiver side](#1-closing-a-channel-from-the-receiver-side)
+- [2. Closing a channel that has multiple senders](#2-closing-a-channel-that-has-multiple-senders)
+- [3. Sending on a closed channel](#3-sending-on-a-closed-channel)
+- [4. Picking a buffer size to hide a synchronization bug](#4-picking-a-buffer-size-to-hide-a-synchronization-bug)
+- [5. Dropping the , ok so a closed channel's zero looks like real data](#5-dropping-the-ok-so-a-closed-channels-zero-looks-like-real-data)
+- [6. select with default in a tight loop — busy-waiting](#6-select-with-default-in-a-tight-loop-busy-waiting)
+- [7. A closed channel left in a select — busy-loop fixed with the nil trick](#7-a-closed-channel-left-in-a-select-busy-loop-fixed-with-the-nil-trick)
+- [8. A goroutine blocked forever on a send nobody receives (leak)](#8-a-goroutine-blocked-forever-on-a-send-nobody-receives-leak)
+- [9. Using a channel where a Mutex is simpler](#9-using-a-channel-where-a-mutex-is-simpler)
+- [10. Ranging over a channel the sender never closes](#10-ranging-over-a-channel-the-sender-never-closes)
+
 
 Anti-patterns in LLM-generated Go channel code, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans fighting the language; this file holds the

@@ -1,4 +1,17 @@
 # Escape Analysis — Common LLM Mistakes
+## Contents
+
+- [1. Claiming "no allocation" with no -m evidence](#1-claiming-no-allocation-with-no--m-evidence)
+- [2. fmt.Sprintf for number formatting (boxes every arg)](#2-fmtsprintf-for-number-formatting-boxes-every-arg)
+- [3. Assuming a returned T always escapes](#3-assuming-a-returned-t-always-escapes)
+- [4. Storing a concrete value into an any field](#4-storing-a-concrete-value-into-an-any-field)
+- [5. Returning a closure that captures a local](#5-returning-a-closure-that-captures-a-local)
+- [6. Re-make-ing a scratch slice instead of reusing a local](#6-re-make-ing-a-scratch-slice-instead-of-reusing-a-local)
+- [7. \[\]byte(string) round-trips, unaware of the elision cases](#7-bytestring-round-trips-unaware-of-the-elision-cases)
+- [8. Sending a pointer on a channel and assuming it stays on the stack](#8-sending-a-pointer-on-a-channel-and-assuming-it-stays-on-the-stack)
+- [9. Misreading leaking param as an allocation](#9-misreading-leaking-param-as-an-allocation)
+- [10. Drowning in all=-m noise and missing the package's own lines](#10-drowning-in-all-m-noise-and-missing-the-packages-own-lines)
+
 
 Each entry is a wrong/right contrast with the **real `go build -gcflags=-m` line** (Go 1.26) and a citation. The compiler's output is the only proof of an allocation claim — "Full rules are too complex to describe, so check the `-m` output" ([CompilerOptimizations](https://go.dev/wiki/CompilerOptimizations)).
 

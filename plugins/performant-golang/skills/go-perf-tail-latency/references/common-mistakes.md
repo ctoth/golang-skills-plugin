@@ -1,4 +1,15 @@
 # Common Tail-Latency Mistakes
+## Contents
+
+- [1. Reporting the mean (or median) for a latency SLO](#1-reporting-the-mean-or-median-for-a-latency-slo)
+- [2. Trusting a closed-loop load generator's tail (coordinated omission)](#2-trusting-a-closed-loop-load-generators-tail-coordinated-omission)
+- [3. Averaging percentiles across instances or time](#3-averaging-percentiles-across-instances-or-time)
+- [4. Tuning GOGC/GOMEMLIMIT before cutting the allocation rate](#4-tuning-gogcgomemlimit-before-cutting-the-allocation-rate)
+- [5. Blaming the stop-the-world pause for the tail](#5-blaming-the-stop-the-world-pause-for-the-tail)
+- [6. Ignoring scheduler latency (the off-CPU stall)](#6-ignoring-scheduler-latency-the-off-cpu-stall)
+- [7. A huge allocation / pointer-heavy heap that lengthens the GC scan](#7-a-huge-allocation-pointer-heavy-heap-that-lengthens-the-gc-scan)
+- [8. Trying to catch a p999 spike with a periodic sampler](#8-trying-to-catch-a-p999-spike-with-a-periodic-sampler)
+
 
 Anti-patterns in LLM-generated Go latency work — the failures that make a p99 number wrong, or that
 optimize the wrong lever. Each has a wrong/right contrast and a primary-source citation. The skill

@@ -1,4 +1,17 @@
 # Common Go Time Mistakes
+## Contents
+
+- [1. Comparing time.Time with ==](#1-comparing-timetime-with)
+- [2. strftime-style layout instead of the reference date](#2-strftime-style-layout-instead-of-the-reference-date)
+- [3. Bare integer where a Duration is wanted (time.Sleep(1) sleeps 1ns)](#3-bare-integer-where-a-duration-is-wanted-timesleep1-sleeps-1ns)
+- [4. Assuming a Duration literal 5 means seconds](#4-assuming-a-duration-literal-5-means-seconds)
+- [5. Using the wall clock to measure elapsed time](#5-using-the-wall-clock-to-measure-elapsed-time)
+- [6. A time.Ticker that is never Stop()ped](#6-a-timeticker-that-is-never-stopped)
+- [7. time.After in a hot select loop](#7-timeafter-in-a-hot-select-loop)
+- [8. Ignoring the time.Parse error](#8-ignoring-the-timeparse-error)
+- [9. Comparing/keying times across zones without Equal](#9-comparingkeying-times-across-zones-without-equal)
+- [10. Treating the zero time.Time as "now" or "unset", or using omitempty](#10-treating-the-zero-timetime-as-now-or-unset-or-using-omitempty)
+
 
 Anti-patterns in LLM-generated Go `time` code, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans the swallowed `time.Parse` error; this file

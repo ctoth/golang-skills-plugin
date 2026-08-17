@@ -1,4 +1,14 @@
 # Common Atomics-vs-Locks Performance Mistakes
+## Contents
+
+- [1. A Mutex to guard a single counter](#1-a-mutex-to-guard-a-single-counter)
+- [2. Reaching for RWMutex to "make reads faster" on a short critical section](#2-reaching-for-rwmutex-to-make-reads-faster-on-a-short-critical-section)
+- [3. Assuming RWMutex scales up with more reader cores](#3-assuming-rwmutex-scales-up-with-more-reader-cores)
+- [4. A single global atomic counter that won't scale](#4-a-single-global-atomic-counter-that-wont-scale)
+- [5. Locking a read-mostly config on every read](#5-locking-a-read-mostly-config-on-every-read)
+- [6. Hand-rolling a lock-free structure for an unmeasured bottleneck](#6-hand-rolling-a-lock-free-structure-for-an-unmeasured-bottleneck)
+- [7. Using the legacy free functions instead of typed atomics](#7-using-the-legacy-free-functions-instead-of-typed-atomics)
+
 
 Performance anti-patterns in LLM-generated Go synchronization — the failures that pick the wrong
 primitive for the *cost* profile (not the correctness) of the work. Each has a wrong/right contrast

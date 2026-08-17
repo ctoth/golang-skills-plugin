@@ -1,4 +1,17 @@
 # Common Iterator (Range-over-func) Mistakes
+## Contents
+
+- [1. Ignoring yield's bool return (panic on the next yield after stop)](#1-ignoring-yields-bool-return-panic-on-the-next-yield-after-stop)
+- [2. Writing an iterator for a slice you already have](#2-writing-an-iterator-for-a-slice-you-already-have)
+- [3. Not calling stop on iter.Pull (goroutine leak)](#3-not-calling-stop-on-iterpull-goroutine-leak)
+- [4. Seq vs Seq2 confusion (wrong arity in yield or range)](#4-seq-vs-seq2-confusion-wrong-arity-in-yield-or-range)
+- [5. Reusing a single-use iterator twice](#5-reusing-a-single-use-iterator-twice)
+- [6. Skipping cleanup on early stop (resource leak on break)](#6-skipping-cleanup-on-early-stop-resource-leak-on-break)
+- [7. Reinventing slices.Values / maps.Keys / slices.Collect](#7-reinventing-slicesvalues-mapskeys-slicescollect)
+- [8. Using an iterator where a channel (or plain slice) is the right tool](#8-using-an-iterator-where-a-channel-or-plain-slice-is-the-right-tool)
+- [9. Mutating the source under a stdlib map/slice iterator](#9-mutating-the-source-under-a-stdlib-mapslice-iterator)
+- [10. Forgetting the trailing-error pattern for a fallible sequence](#10-forgetting-the-trailing-error-pattern-for-a-fallible-sequence)
+
 
 Anti-patterns in LLM-generated Go iterators, each with wrong/right code and a primary-source citation. The recurring theme is ignoring `yield`'s `bool` return, and reaching for an iterator where a slice (or the standard library) is simpler. The policy root is `go-idiomatic-discipline` (iterator-for-fashion = axis 2, over-abstraction); the generic mechanics are shared with `go-generics`, the data side with `go-slices-and-maps`.
 

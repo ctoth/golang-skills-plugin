@@ -1,4 +1,17 @@
 # Common JSON-Performance Mistakes
+## Contents
+
+- [1. json.Marshal per call on a hot path, discarding the buffer](#1-jsonmarshal-per-call-on-a-hot-path-discarding-the-buffer)
+- [2. Slurping the whole body into memory before unmarshaling](#2-slurping-the-whole-body-into-memory-before-unmarshaling)
+- [3. Decoding into map\[string\]any when the shape is known](#3-decoding-into-mapstringany-when-the-shape-is-known)
+- [4. Parsing a large subtree you never use](#4-parsing-a-large-subtree-you-never-use)
+- [5. Loading a huge JSON array instead of streaming its elements](#5-loading-a-huge-json-array-instead-of-streaming-its-elements)
+- [6. Returning a pooled buffer's Bytes() to the caller](#6-returning-a-pooled-buffers-bytes-to-the-caller)
+- [7. Claiming encoding/json/v2 is the default or stable](#7-claiming-encodingjsonv2-is-the-default-or-stable)
+- [8. Expecting a faster Marshal from json/v2 (it's a decode win)](#8-expecting-a-faster-marshal-from-jsonv2-its-a-decode-win)
+- [9. Adopting easyjson/jsoniter on faith instead of measuring](#9-adopting-easyjsonjsoniter-on-faith-instead-of-measuring)
+- [10. Treating tags / omitempty as the performance lever](#10-treating-tags-omitempty-as-the-performance-lever)
+
 
 JSON anti-patterns in LLM-generated Go performance work — the recurring ways `encoding/json` is used in
 a way that allocates too much, re-parses too much, or reaches for the wrong tool. Each has a wrong/right

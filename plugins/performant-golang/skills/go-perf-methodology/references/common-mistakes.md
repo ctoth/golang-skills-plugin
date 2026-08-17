@@ -1,4 +1,17 @@
 # Common Methodology Mistakes
+## Contents
+
+- [1. Optimizing without measuring which resource is saturated](#1-optimizing-without-measuring-which-resource-is-saturated)
+- [2. Reaching for a CPU profile to explain a latency or blocking problem](#2-reaching-for-a-cpu-profile-to-explain-a-latency-or-blocking-problem)
+- [3. Trusting a single benchmark run as proof](#3-trusting-a-single-benchmark-run-as-proof)
+- [4. Chasing a lone "significant" row in a large benchmark table](#4-chasing-a-lone-significant-row-in-a-large-benchmark-table)
+- [5. Treating a microbenchmark win as a production win](#5-treating-a-microbenchmark-win-as-a-production-win)
+- [6. Running CPU and memory profiling simultaneously and trusting both](#6-running-cpu-and-memory-profiling-simultaneously-and-trusting-both)
+- [7. Benchmarking on an unpinned machine](#7-benchmarking-on-an-unpinned-machine)
+- [8. Measuring average latency / coordinated omission in the load test](#8-measuring-average-latency-coordinated-omission-in-the-load-test)
+- [9. No performance-regression gate in CI](#9-no-performance-regression-gate-in-ci)
+- [10. Optimizing a cold path for a big percentage that moves nothing](#10-optimizing-a-cold-path-for-a-big-percentage-that-moves-nothing)
+
 
 Methodology anti-patterns in LLM-generated Go performance work — the failures that happen *before* a
 line of optimization is written: wrong tool, wrong sample size, wrong machine, wrong question. Each

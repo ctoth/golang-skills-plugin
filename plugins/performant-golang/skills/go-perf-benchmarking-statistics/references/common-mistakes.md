@@ -1,4 +1,17 @@
 # Common Benchmarking-Statistics Mistakes
+## Contents
+
+- [1. Declaring a winner from two single ns/op numbers](#1-declaring-a-winner-from-two-single-nsop-numbers)
+- [2. Omitting -benchmem (and ignoring allocs/op)](#2-omitting--benchmem-and-ignoring-allocsop)
+- [3. Leaving -run=. so the package tests run during the bench](#3-leaving--run-so-the-package-tests-run-during-the-bench)
+- [4. Reading the delta but ignoring a wide ±](#4-reading-the-delta-but-ignoring-a-wide)
+- [5. Chasing a lone "significant" row in a large table](#5-chasing-a-lone-significant-row-in-a-large-table)
+- [6. Treating ~ as a failure to be re-run until it "passes"](#6-treating-as-a-failure-to-be-re-run-until-it-passes)
+- [7. Reporting ns/op for a throughput question](#7-reporting-nsop-for-a-throughput-question)
+- [8. Benchmarking on an unpinned machine](#8-benchmarking-on-an-unpinned-machine)
+- [9. Running all of old, then all of new, while the machine drifts](#9-running-all-of-old-then-all-of-new-while-the-machine-drifts)
+- [10. No performance-regression gate in CI, or an absolute ns/op floor](#10-no-performance-regression-gate-in-ci-or-an-absolute-nsop-floor)
+
 
 Anti-patterns in LLM-generated Go benchmark *measurement* — the command-level and statistical
 failures that produce a confident-but-wrong "X is faster." Each has a wrong/right contrast and a

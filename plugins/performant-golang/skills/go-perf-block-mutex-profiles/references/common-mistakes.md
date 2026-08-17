@@ -1,4 +1,17 @@
 # Common Block/Mutex/Goroutine Profile Mistakes
+## Contents
+
+- [1. Expecting a block/mutex profile to have data without enabling it](#1-expecting-a-blockmutex-profile-to-have-data-without-enabling-it)
+- [2. Confusing the block rate (nanoseconds) with the mutex rate (1-in-n)](#2-confusing-the-block-rate-nanoseconds-with-the-mutex-rate-1-in-n)
+- [3. Reaching for a CPU profile to explain a blocking/latency problem](#3-reaching-for-a-cpu-profile-to-explain-a-blockinglatency-problem)
+- [4. Looking for the contention at the Unlock instead of walking up to the holder](#4-looking-for-the-contention-at-the-unlock-instead-of-walking-up-to-the-holder)
+- [5. Reading mutex sample values as absolute wall-clock seconds](#5-reading-mutex-sample-values-as-absolute-wall-clock-seconds)
+- [6. Not using the goroutine profile to find a leak or pile-up](#6-not-using-the-goroutine-profile-to-find-a-leak-or-pile-up)
+- [7. Leaving block profiling at rate = 1 in production](#7-leaving-block-profiling-at-rate-1-in-production)
+- [8. Running block profiling and the execution tracer together and trusting both](#8-running-block-profiling-and-the-execution-tracer-together-and-trusting-both)
+- [9. Treating a high block-profile entry on a wait-by-design path as a bug](#9-treating-a-high-block-profile-entry-on-a-wait-by-design-path-as-a-bug)
+- [10. Stopping at "the lock is hot" without routing to a fix](#10-stopping-at-the-lock-is-hot-without-routing-to-a-fix)
+
 
 Contention-diagnosis anti-patterns in LLM-generated Go performance work. Each has a wrong/right
 contrast and a primary-source citation. The skill (`go-perf-block-mutex-profiles`) owns *finding*

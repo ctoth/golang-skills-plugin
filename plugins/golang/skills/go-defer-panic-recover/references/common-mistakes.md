@@ -1,4 +1,15 @@
 # Common Defer / Panic / Recover Mistakes
+## Contents
+
+- [1. defer Close() inside a loop (leaking handles)](#1-defer-close-inside-a-loop-leaking-handles)
+- [2. Assuming deferred arguments evaluate at function exit](#2-assuming-deferred-arguments-evaluate-at-function-exit)
+- [3. recover called outside a deferred function](#3-recover-called-outside-a-deferred-function)
+- [4. panic for an ordinary, recoverable failure](#4-panic-for-an-ordinary-recoverable-failure)
+- [5. recover that swallows the panic silently](#5-recover-that-swallows-the-panic-silently)
+- [6. Deferring Close before checking the error that created the resource](#6-deferring-close-before-checking-the-error-that-created-the-resource)
+- [7. Expecting one goroutine's recover to catch another's panic](#7-expecting-one-goroutines-recover-to-catch-anothers-panic)
+- [8. Avoiding defer for "performance" in ordinary code](#8-avoiding-defer-for-performance-in-ordinary-code)
+
 
 Anti-patterns in LLM-generated Go around `defer`, `panic`, and `recover`, each with wrong/right code and a primary-source citation. The policy root is `go-idiomatic-discipline`; ordinary error-as-value handling is owned by `go-error-handling`.
 

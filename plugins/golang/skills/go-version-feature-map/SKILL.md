@@ -1,9 +1,8 @@
 ---
 name: go-version-feature-map
 description: >-
-  The consolidated Go 1.21→1.26 feature reference and modernization rule — which idiom is available given the module's `go` directive, and prefer the modern builtin/stdlib form over the stale hand-rolled one. The `go` line gates which language features compile (range-over-func needs `go 1.23`, per-iteration loop variables need `go 1.22`), so "idiomatic" means *current* idiomatic for the declared version. Catches the pre-modern Go that older training data emits: the `tc := tc` loop copy (unneeded since 1.22), `for i := 0; i < b.N; i++` benchmarks (use `b.Loop`, 1.24), hand-rolled `min`/`max`/`Contains` (builtins/`slices`, 1.21), `omitempty` on `time.Time` (use `omitzero`, 1.24), the `errors.As` out-param dance (use `errors.AsType[T]`, 1.26), and the `tools.go` hack (use `tool` directives, 1.24). Auto-invokes when choosing a Go idiom that depends on version, setting or raising the `go` directive, modernizing old Go, or on "what version is this from" / "is there a newer way" questions.
+  The consolidated Go 1.21→1.26 feature reference and modernization rule — which idiom is available given the module's `go` directive, and prefer the modern builtin/stdlib form over the stale hand-rolled one. The `go` line gates which language features compile (range-over-func needs `go 1.23`, per-iteration loop variables need `go 1.22`), so "idiomatic" means *current* idiomatic for the declared version. Catches the pre-modern Go that older training data emits: the `tc := tc` loop copy (unneeded since 1.22), `for i := 0; i less than b.N; i++` benchmarks (use `b.Loop`, 1.24), hand-rolled `min`/`max`/`Contains` (builtins/`slices`, 1.21), `omitempty` on `time.Time` (use `omitzero`, 1.24), the `errors.As` out-param dance (use `errors.AsType[T]`, 1.26), and the `tools.go` hack (use `tool` directives, 1.24). Auto-invokes when choosing a Go idiom that depends on version, setting or raising the `go` directive, modernizing old Go, or on "what version is this from" / "is there a newer way" questions.
 allowed-tools: Read, Glob, Grep
-compatibility: "Claude Code, Codex CLI, Gemini CLI"
 ---
 
 # Go Version Feature Map
@@ -58,7 +57,7 @@ When you author or review Go, run the value/loop/error/test construct against th
 - `omitempty` on a `time.Time` field is **a bug** on `go 1.24+` — it never omits a zero time; use `omitzero`.
 - The `errors.As(err, &target)` out-parameter dance is **stale** on `go 1.26+` — use `errors.AsType[T](err)`.
 
-The full mapping — feature, the OLD pattern it replaces, the idiomatic NEW form, and a primary-source URL — is in `${CLAUDE_SKILL_DIR}/references/version-table.md`. The high-frequency stale-pattern fixes are in `${CLAUDE_SKILL_DIR}/references/common-mistakes.md`.
+The full mapping — feature, the OLD pattern it replaces, the idiomatic NEW form, and a primary-source URL — is in [references/version-table.md](references/version-table.md). The high-frequency stale-pattern fixes are in [references/common-mistakes.md](references/common-mistakes.md).
 
 ---
 
@@ -174,12 +173,12 @@ This skill is the **map**; each feature's depth lives in its owner.
 
 The full consolidated 1.21→1.26 feature → replacement → version table, with a per-feature primary-source URL:
 
-`${CLAUDE_SKILL_DIR}/references/version-table.md`
+[references/version-table.md](references/version-table.md)
 
 High-frequency stale-Go anti-patterns, each STALE vs MODERN with the version gate and a release-note citation:
 
-`${CLAUDE_SKILL_DIR}/references/common-mistakes.md`
+[references/common-mistakes.md](references/common-mistakes.md)
 
 Source provenance for every claim in this skill:
 
-`${CLAUDE_SKILL_DIR}/references/sources.yaml`
+[references/sources.yaml](references/sources.yaml)

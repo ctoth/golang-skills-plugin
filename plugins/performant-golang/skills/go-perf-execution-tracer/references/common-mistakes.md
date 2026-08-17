@@ -1,4 +1,17 @@
 # Common Execution-Tracer Mistakes
+## Contents
+
+- [1. Using the tracer to find a CPU/heap hot spot](#1-using-the-tracer-to-find-a-cpuheap-hot-spot)
+- [2. Not knowing the flight recorder exists for "capture it after the bad thing happened"](#2-not-knowing-the-flight-recorder-exists-for-capture-it-after-the-bad-thing-happened)
+- [3. Assuming trace.FlightRecorder is in the stdlib on Go ≤ 1.24](#3-assuming-traceflightrecorder-is-in-the-stdlib-on-go-124)
+- [4. Never instrumenting with regions/tasks, so the timeline is unreadable](#4-never-instrumenting-with-regionstasks-so-the-timeline-is-unreadable)
+- [5. Ending a region on a different goroutine (or non-nested)](#5-ending-a-region-on-a-different-goroutine-or-non-nested)
+- [6. High-cardinality task/region/category names](#6-high-cardinality-taskregioncategory-names)
+- [7. Collecting a CPU/memory profile and a trace in the same run, trusting both](#7-collecting-a-cpumemory-profile-and-a-trace-in-the-same-run-trusting-both)
+- [8. Not deriving the blocking profiles a trace already contains](#8-not-deriving-the-blocking-profiles-a-trace-already-contains)
+- [9. Diagnosing "poor parallelism" with a CPU profile](#9-diagnosing-poor-parallelism-with-a-cpu-profile)
+- [10. Snapshotting the flight recorder on every anomalous request](#10-snapshotting-the-flight-recorder-on-every-anomalous-request)
+
 
 Tracer anti-patterns in LLM-generated Go performance work — the failures that happen when the question
 is *latency, scheduling, parallelism, or GC* but the tool, the collection method, or the annotation is

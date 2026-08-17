@@ -1,4 +1,17 @@
 # Common Generics Mistakes
+## Contents
+
+- [1. Type parameter where an interface suffices (only a method is called)](#1-type-parameter-where-an-interface-suffices-only-a-method-is-called)
+- [2. A generic with a single concrete caller](#2-a-generic-with-a-single-concrete-caller)
+- [3. Reinventing slices.Contains / slices.Sort / maps.Keys](#3-reinventing-slicescontains-slicessort-mapskeys)
+- [4. Constraint any when the body needs comparable or cmp.Ordered](#4-constraint-any-when-the-body-needs-comparable-or-cmpordered)
+- [5. interface{} / any plus type switch where a type parameter keeps the type](#5-interface-any-plus-type-switch-where-a-type-parameter-keeps-the-type)
+- [6. Over-constrained / too-clever multi-parameter generic](#6-over-constrained-too-clever-multi-parameter-generic)
+- [7. Using == on a non-comparable type parameter](#7-using-on-a-non-comparable-type-parameter)
+- [8. Forgetting ~ so named types don't satisfy the constraint](#8-forgetting-so-named-types-dont-satisfy-the-constraint)
+- [9. Spelling out type arguments the compiler can infer](#9-spelling-out-type-arguments-the-compiler-can-infer)
+- [10. Returning an interface element instead of a type parameter (losing the type)](#10-returning-an-interface-element-instead-of-a-type-parameter-losing-the-type)
+
 
 Anti-patterns in LLM-generated Go generics code, each with wrong/right code and a primary-source citation. The recurring theme is reaching for a type parameter where a concrete type, an interface, or a standard-library function reads better. The policy root is `go-idiomatic-discipline` (premature generics = axis 2, over-abstraction); the generic-vs-interface boundary is shared with `go-interfaces`.
 

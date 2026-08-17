@@ -1,4 +1,17 @@
 # Common Interface Mistakes
+## Contents
+
+- [1. Producer-side interface created "for mocking"](#1-producer-side-interface-created-for-mocking)
+- [2. An interface mirroring a whole struct's method set](#2-an-interface-mirroring-a-whole-structs-method-set)
+- [3. Defining the interface before a second implementation exists](#3-defining-the-interface-before-a-second-implementation-exists)
+- [4. Returning an interface instead of a concrete type](#4-returning-an-interface-instead-of-a-concrete-type)
+- [5. any / interface{} parameter where a concrete type or behavior fits](#5-any-interface-parameter-where-a-concrete-type-or-behavior-fits)
+- [6. Re-listing methods instead of embedding to compose](#6-re-listing-methods-instead-of-embedding-to-compose)
+- [7. Inventing an interface where a standard-library one exists](#7-inventing-an-interface-where-a-standard-library-one-exists)
+- [8. Returning a concrete MyError type → the typed-nil bug](#8-returning-a-concrete-myerror-type-the-typed-nil-bug)
+- [9. A pointer-receiver type used where a value satisfies the interface](#9-a-pointer-receiver-type-used-where-a-value-satisfies-the-interface)
+- [10. No compile-time check that an exported type satisfies its interface](#10-no-compile-time-check-that-an-exported-type-satisfies-its-interface)
+
 
 Anti-patterns in LLM-generated Go interface code, each with wrong/right code and a primary-source citation. Mistakes 1–7 are design errors (over-abstraction and misplacement); mistakes 8–10 are the typed-nil / receiver representation traps. The policy root is `go-idiomatic-discipline`; depth for adjacent topics is routed per item.
 

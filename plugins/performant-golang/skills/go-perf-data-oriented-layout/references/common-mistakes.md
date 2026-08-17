@@ -1,4 +1,15 @@
 # Common Data-Oriented Layout Mistakes
+## Contents
+
+- [1. Defaulting to Array-of-Structs when the loop reads one field](#1-defaulting-to-array-of-structs-when-the-loop-reads-one-field)
+- [2. A \[\]T of small values you iterate](#2-a-t-of-small-values-you-iterate)
+- [3. A pointer-linked list/tree on the hot path](#3-a-pointer-linked-listtree-on-the-hot-path)
+- [4. Index-encoding a graph with no evidence the GC is the cost](#4-index-encoding-a-graph-with-no-evidence-the-gc-is-the-cost)
+- [5. container/list (or container/ring) on a hot path](#5-containerlist-or-containerring-on-a-hot-path)
+- [6. Holding a T into a slice across an append](#6-holding-a-t-into-a-slice-across-an-append)
+- [7. Assuming a precomputed lookup table is always a win](#7-assuming-a-precomputed-lookup-table-is-always-a-win)
+- [8. Choosing SoA when the loop reads most fields of each element](#8-choosing-soa-when-the-loop-reads-most-fields-of-each-element)
+
 
 Layout anti-patterns in LLM-generated Go performance work — the recurring failures in *how data is
 arranged for the cache and the GC*, not how it's computed. Each has a wrong/right contrast and a

@@ -1,4 +1,15 @@
 # Common Bounds-Check-Elimination Mistakes
+## Contents
+
+- [1. Claiming a loop is bounds-check-free with no evidence](#1-claiming-a-loop-is-bounds-check-free-with-no-evidence)
+- [2. Adding a hint to a canonical loop that is already clean](#2-adding-a-hint-to-a-canonical-loop-that-is-already-clean)
+- [3. Re-slicing inside the loop instead of once before it](#3-re-slicing-inside-the-loop-instead-of-once-before-it)
+- [4. Assuming the constant-index hint transfers to variable offsets](#4-assuming-the-constant-index-hint-transfers-to-variable-offsets)
+- [5. Indexing a second slice without proving its length](#5-indexing-a-second-slice-without-proving-its-length)
+- [6. A bound that doesn't survive a non-inlined helper](#6-a-bound-that-doesnt-survive-a-non-inlined-helper)
+- [7. Shipping -gcflags=-B to "remove the checks"](#7-shipping--gcflags-b-to-remove-the-checks)
+- [8. Reaching for unsafe to dodge a check the compiler already elides](#8-reaching-for-unsafe-to-dodge-a-check-the-compiler-already-elides)
+
 
 Anti-patterns in LLM-generated Go around bounds-check elimination (BCE) — claims made without
 evidence, idioms misapplied, and the `-B` footgun. Each has a wrong/right contrast and a primary

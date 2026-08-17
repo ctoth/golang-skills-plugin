@@ -1,4 +1,16 @@
 # Common Struct-Layout Mistakes
+## Contents
+
+- [1. Interleaving small and large fields, leaving padding bloat](#1-interleaving-small-and-large-fields-leaving-padding-bloat)
+- [2. Guessing the size instead of measuring with unsafe.Sizeof](#2-guessing-the-size-instead-of-measuring-with-unsafesizeof)
+- [3. Not running fieldalignment — computing padding by hand (and getting it wrong)](#3-not-running-fieldalignment-computing-padding-by-hand-and-getting-it-wrong)
+- [4. Running -fix and skipping the tests (offsets changed)](#4-running--fix-and-skipping-the-tests-offsets-changed)
+- [5. Reordering a cold/rare struct for size, at the cost of readability](#5-reordering-a-coldrare-struct-for-size-at-the-cost-of-readability)
+- [6. Not knowing pointer-free structs skip GC scanning](#6-not-knowing-pointer-free-structs-skip-gc-scanning)
+- [7. Confusing Sizeof of a header with the data it points to](#7-confusing-sizeof-of-a-header-with-the-data-it-points-to)
+- [8. Blindly packing a concurrently-written struct (causing false sharing)](#8-blindly-packing-a-concurrently-written-struct-causing-false-sharing)
+- [9. Assuming small structs never heap-allocate or never cost cache](#9-assuming-small-structs-never-heap-allocate-or-never-cost-cache)
+
 
 Struct-layout anti-patterns in LLM-generated Go — wasted padding, guessed sizes, missed
 pointer-free wins, and reordering applied where it shouldn't be. Each has a wrong/right contrast

@@ -1,4 +1,17 @@
 # Common Advanced-Testing Mistakes
+## Contents
+
+- [1. for i := 0; i < b.N; i++ instead of for b.Loop() (Go 1.24)](#1-for-i-0-i-bn-i-instead-of-for-bloop-go-124)
+- [2. Benchmark body optimized away — no sink, no b.Loop](#2-benchmark-body-optimized-away-no-sink-no-bloop)
+- [3. Measuring allocations without b.ReportAllocs()](#3-measuring-allocations-without-breportallocs)
+- [4. Expensive setup counted in the measurement (legacy b.N)](#4-expensive-setup-counted-in-the-measurement-legacy-bn)
+- [5. Flaky time.Sleep concurrency test instead of testing/synctest](#5-flaky-timesleep-concurrency-test-instead-of-testingsynctest)
+- [6. Fuzz test with no seed corpus and no property asserted](#6-fuzz-test-with-no-seed-corpus-and-no-property-asserted)
+- [7. Calling F methods (or retaining input) inside the fuzz target](#7-calling-f-methods-or-retaining-input-inside-the-fuzz-target)
+- [8. Chasing 100% coverage as a target](#8-chasing-100-coverage-as-a-target)
+- [9. Reaching for testify by default on new code](#9-reaching-for-testify-by-default-on-new-code)
+- [10. assert where the test must stop — nil-deref after a failed check](#10-assert-where-the-test-must-stop-nil-deref-after-a-failed-check)
+
 
 Anti-patterns in LLM-generated Go benchmarks, fuzz tests, and concurrency tests, each with
 wrong/right code and a primary-source citation. The skill (`go-testing-advanced`) owns the

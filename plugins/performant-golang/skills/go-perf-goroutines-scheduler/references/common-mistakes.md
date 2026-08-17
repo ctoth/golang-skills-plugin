@@ -1,4 +1,15 @@
 # Common Goroutine & Scheduler Performance Mistakes
+## Contents
+
+- [1. "Goroutines are cheap" used to justify unbounded fan-out](#1-goroutines-are-cheap-used-to-justify-unbounded-fan-out)
+- [2. Hard-coding GOMAXPROCS in a container on Go 1.25](#2-hard-coding-gomaxprocs-in-a-container-on-go-125)
+- [3. Pre-1.25 mindset: GOMAXPROCS = host cores under a CPU limit](#3-pre-125-mindset-gomaxprocs-host-cores-under-a-cpu-limit)
+- [4. Expecting more goroutines than GOMAXPROCS to add parallelism](#4-expecting-more-goroutines-than-gomaxprocs-to-add-parallelism)
+- [5. Blaming the scheduler for an off-CPU stall](#5-blaming-the-scheduler-for-an-off-cpu-stall)
+- [6. Reading "scheduler overhead" that is really GC assist](#6-reading-scheduler-overhead-that-is-really-gc-assist)
+- [7. A tight loop of blocking syscalls or cgo calls](#7-a-tight-loop-of-blocking-syscalls-or-cgo-calls)
+- [8. Never observing the scheduler before guessing](#8-never-observing-the-scheduler-before-guessing)
+
 
 Scheduler- and goroutine-cost anti-patterns in LLM-generated Go — the failures that cost throughput or
 tail latency, distinct from the *lifetime/leak* failures owned by `go-concurrency-goroutines`. Each has

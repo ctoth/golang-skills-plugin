@@ -1,4 +1,17 @@
 # Common Stale-Go Mistakes (Pre-Modern Patterns to Modernize)
+## Contents
+
+- [1. The x := x loop-variable copy (unnecessary since 1.22)](#1-the-x-x-loop-variable-copy-unnecessary-since-122)
+- [2. for i := 0; i < b.N; i++ benchmarks (use b.Loop, 1.24)](#2-for-i-0-i-bn-i-benchmarks-use-bloop-124)
+- [3. Hand-rolled min/max (builtins since 1.21)](#3-hand-rolled-minmax-builtins-since-121)
+- [4. for i := 0; i < n; i++ where range n reads better (1.22)](#4-for-i-0-i-n-i-where-range-n-reads-better-122)
+- [5. omitempty on a time.Time (use omitzero, 1.24)](#5-omitempty-on-a-timetime-use-omitzero-124)
+- [6. The errors.As out-parameter dance (use errors.AsType\[T\], 1.26)](#6-the-errorsas-out-parameter-dance-use-errorsastypet-126)
+- [7. The tools.go blank-import hack (use tool directives, 1.24)](#7-the-toolsgo-blank-import-hack-use-tool-directives-124)
+- [8. Manual key-collection-and-sort loops (use maps.Keys + slices.Sorted, 1.23)](#8-manual-key-collection-and-sort-loops-use-mapskeys-slicessorted-123)
+- [9. Setting the go directive too low for a feature you use](#9-setting-the-go-directive-too-low-for-a-feature-you-use)
+- [10. The &x boxing dance for an optional pointer field (use new(expr), 1.26)](#10-the-x-boxing-dance-for-an-optional-pointer-field-use-newexpr-126)
+
 
 Anti-patterns in LLM-generated Go that emit **pre-modern** code — written for an older Go than the
 module declares. Each shows the STALE pattern, the MODERN form, the `go` directive that gates the

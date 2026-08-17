@@ -1,4 +1,17 @@
 # Common Performance-Review Mistakes
+## Contents
+
+- [1. Blocking a PR over a cold-path micro-optimization](#1-blocking-a-pr-over-a-cold-path-micro-optimization)
+- [2. Letting an unbounded goroutine-per-request through](#2-letting-an-unbounded-goroutine-per-request-through)
+- [3. Demanding a sync.Pool with no benchmark](#3-demanding-a-syncpool-with-no-benchmark)
+- [4. Rewriting clear code as unsafe for unproven speed](#4-rewriting-clear-code-as-unsafe-for-unproven-speed)
+- [5. Waving through += string building in a hot loop](#5-waving-through-string-building-in-a-hot-loop)
+- [6. Missing a known-size slice/map that's never preallocated](#6-missing-a-known-size-slicemap-thats-never-preallocated)
+- [7. Demanding pointer arguments "to avoid copies"](#7-demanding-pointer-arguments-to-avoid-copies)
+- [8. Accepting "it's faster" on a single benchmark run](#8-accepting-its-faster-on-a-single-benchmark-run)
+- [9. Flagging performance on a path of unknown hotness](#9-flagging-performance-on-a-path-of-unknown-hotness)
+- [10. Conflating a scaling bug with a micro-opt in tone](#10-conflating-a-scaling-bug-with-a-micro-opt-in-tone)
+
 
 Review-behavior anti-patterns — how an LLM reviewer fails when judging Go *for performance*. Unlike
 the other `go-perf-*` reference files, the wrong/right contrast here is **reviewer behavior**, not

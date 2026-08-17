@@ -1,4 +1,17 @@
 # Common Table-Driven Testing Mistakes
+## Contents
+
+- [1. No subtests — one bare loop hides failures and can't run one case](#1-no-subtests-one-bare-loop-hides-failures-and-cant-run-one-case)
+- [2. Helper without t.Helper() — failures point at the helper, not the case](#2-helper-without-thelper-failures-point-at-the-helper-not-the-case)
+- [3. tc := tc shown as still needed — it is dead code on Go 1.22+](#3-tc-tc-shown-as-still-needed-it-is-dead-code-on-go-122)
+- [4. t.Fatal in a spawned goroutine — does not stop the test, and is a documented misuse](#4-tfatal-in-a-spawned-goroutine-does-not-stop-the-test-and-is-a-documented-misuse)
+- [5. reflect.DeepEqual where cmp.Diff gives a readable failure](#5-reflectdeepequal-where-cmpdiff-gives-a-readable-failure)
+- [6. want/got order reversed in the message](#6-wantgot-order-reversed-in-the-message)
+- [7. Hand-rolled temp dirs and manual teardown instead of t.TempDir/t.Cleanup](#7-hand-rolled-temp-dirs-and-manual-teardown-instead-of-ttempdirtcleanup)
+- [8. Testing unexported internals when the public API suffices](#8-testing-unexported-internals-when-the-public-api-suffices)
+- [9. Shared mutable state across parallel subtests](#9-shared-mutable-state-across-parallel-subtests)
+- [10. t.Errorf where the test should stop — dereferencing after a failed precondition](#10-terrorf-where-the-test-should-stop-dereferencing-after-a-failed-precondition)
+
 
 Anti-patterns in LLM-generated Go tests, each with wrong/right code and a primary-source citation.
 The skill (`go-testing-tabledriven`) owns test *structure*; this file holds the depth on the

@@ -1,4 +1,16 @@
 # Zero-Copy & Syscall Mistakes (LLM-Generated Go)
+## Contents
+
+- [1. Hand-rolled read/write loop instead of sendfile](#1-hand-rolled-readwrite-loop-instead-of-sendfile)
+- [2. Wrapping the file in bufio.Reader — silently defeats sendfile](#2-wrapping-the-file-in-bufioreader-silently-defeats-sendfile)
+- [3. Wrapping the destination conn — ReadFrom is no longer the TCP one](#3-wrapping-the-destination-conn-readfrom-is-no-longer-the-tcp-one)
+- [4. N Write calls for header + body + trailer](#4-n-write-calls-for-header-body-trailer)
+- [5. Reusing a net.Buffers value after a partial write](#5-reusing-a-netbuffers-value-after-a-partial-write)
+- [6. mmap a small or sequentially-streamed file](#6-mmap-a-small-or-sequentially-streamed-file)
+- [7. Reading from an mmap.ReaderAt after Close (use-after-unmap)](#7-reading-from-an-mmapreaderat-after-close-use-after-unmap)
+- [8. Reaching for raw syscall.Mmap/writev before measuring](#8-reaching-for-raw-syscallmmapwritev-before-measuring)
+- [9. Expecting zero-copy on every OS / with OAPPEND](#9-expecting-zero-copy-on-every-os-with-oappend)
+
 
 Each entry: the wrong pattern an LLM tends to emit, the corrected version, and the
 primary-source reason. Source paths are in the live Go tree (`src/...`); see `sources.yaml`.

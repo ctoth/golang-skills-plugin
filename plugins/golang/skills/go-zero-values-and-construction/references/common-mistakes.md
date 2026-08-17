@@ -1,4 +1,17 @@
 # Common Construction and Enum Mistakes
+## Contents
+
+- [1. A constructor that only zeroes fields](#1-a-constructor-that-only-zeroes-fields)
+- [2. Positional composite literal that breaks when a field is added](#2-positional-composite-literal-that-breaks-when-a-field-is-added)
+- [3. Mutable package-level global for state](#3-mutable-package-level-global-for-state)
+- [4. Functional options for a one- or two-field type](#4-functional-options-for-a-one--or-two-field-type)
+- [5. Wrong allocator: make for a struct, new for a slice](#5-wrong-allocator-make-for-a-struct-new-for-a-slice)
+- [6. Writing to a nil map field because the zero value wasn't made useful](#6-writing-to-a-nil-map-field-because-the-zero-value-wasnt-made-useful)
+- [7. Enum starting at zero, making the zero value a silent member](#7-enum-starting-at-zero-making-the-zero-value-a-silent-member)
+- [8. An iota enum with no String() method](#8-an-iota-enum-with-no-string-method)
+- [9. Untyped constants used as a pseudo-enum](#9-untyped-constants-used-as-a-pseudo-enum)
+- [10. Assuming a switch over an enum is exhaustive](#10-assuming-a-switch-over-an-enum-is-exhaustive)
+
 
 Anti-patterns in LLM-generated Go around how a value comes into existence, each with wrong/right code and a primary-source citation. Mistakes 1–6 are zero-value and construction errors; mistakes 7–10 are typed-constant / enum errors. The policy root is `go-idiomatic-discipline`; depth for adjacent topics is routed per item.
 

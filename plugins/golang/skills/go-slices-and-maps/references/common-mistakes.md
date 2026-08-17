@@ -1,4 +1,17 @@
 # Common Slice and Map Mistakes
+## Contents
+
+- [1. append into a caller's shared slice mutates it](#1-append-into-a-callers-shared-slice-mutates-it)
+- [2. A subslice retains a huge backing array (memory leak)](#2-a-subslice-retains-a-huge-backing-array-memory-leak)
+- [3. Writing to a nil map panics](#3-writing-to-a-nil-map-panics)
+- [4. Depending on map iteration order](#4-depending-on-map-iteration-order)
+- [5. \[\]T{} vs nil confusion, and the JSON null-vs-\[\] trap](#5-t-vs-nil-confusion-and-the-json-null-vs--trap)
+- [6. Reslicing without a 3-index expression, then appending, corrupts shared data](#6-reslicing-without-a-3-index-expression-then-appending-corrupts-shared-data)
+- [7. Reinventing slices.Contains / slices.Index / a sort helper](#7-reinventing-slicescontains-slicesindex-a-sort-helper)
+- [8. copy copies only min(len(dst), len(src)) — the silent short copy](#8-copy-copies-only-minlendst-lensrc-the-silent-short-copy)
+- [9. Mutating slice elements through a range value copy (no effect)](#9-mutating-slice-elements-through-a-range-value-copy-no-effect)
+- [10. slices.Clone / maps.Clone are shallow — sharing pointed-to data](#10-slicesclone-mapsclone-are-shallow-sharing-pointed-to-data)
+
 
 Anti-patterns in LLM-generated Go slice and map code, each with wrong/right code and a primary-source citation. The recurring theme is forgetting that a slice is a *view* over a shared backing array, and that a map's zero value is a read-only nil. The policy root is `go-idiomatic-discipline`; the generic-package mechanics are shared with `go-generics`.
 

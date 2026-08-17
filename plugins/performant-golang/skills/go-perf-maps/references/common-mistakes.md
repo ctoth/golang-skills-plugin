@@ -1,4 +1,15 @@
 # Common Map Performance Mistakes
+## Contents
+
+- [1. No prealloc when the final size is known](#1-no-prealloc-when-the-final-size-is-known)
+- [2. Assuming delete frees memory](#2-assuming-delete-frees-memory)
+- [3. Re-make-ing a map you refill every cycle instead of clear](#3-re-make-ing-a-map-you-refill-every-cycle-instead-of-clear)
+- [4. map\[K\]bool for a set](#4-mapkbool-for-a-set)
+- [5. Keying a hot map on a large string, array, or struct](#5-keying-a-hot-map-on-a-large-string-array-or-struct)
+- [6. A map where a switch or sorted slice wins (small N)](#6-a-map-where-a-switch-or-sorted-slice-wins-small-n)
+- [7. Pointer-heavy key/element types in a large, long-lived map](#7-pointer-heavy-keyelement-types-in-a-large-long-lived-map)
+- [8. Quoting the 60% microbenchmark figure as the app-level win](#8-quoting-the-60-microbenchmark-figure-as-the-app-level-win)
+
 
 Map performance anti-patterns in LLM-generated Go — sizing, key choice, memory reclamation, and
 map-vs-slice errors. Each has a wrong/right contrast and a primary-source citation. The skill

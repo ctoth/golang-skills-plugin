@@ -1,4 +1,17 @@
 # Common Lifecycle & Budget Mistakes
+## Contents
+
+- [1. Optimizing during feature development, before any profile exists](#1-optimizing-during-feature-development-before-any-profile-exists)
+- [2. Reading "defer optimization" as license to pessimize](#2-reading-defer-optimization-as-license-to-pessimize)
+- [3. No performance budget — "fast enough?" stays an opinion](#3-no-performance-budget-fast-enough-stays-an-opinion)
+- [4. Budgeting ns/op instead of the deterministic allocs/op](#4-budgeting-nsop-instead-of-the-deterministic-allocsop)
+- [5. No CI perf gate — a regression ships silently](#5-no-ci-perf-gate-a-regression-ships-silently)
+- [6. Gating CI on an absolute ns/op threshold on a shared runner](#6-gating-ci-on-an-absolute-nsop-threshold-on-a-shared-runner)
+- [7. Never re-baselining after a Go upgrade](#7-never-re-baselining-after-a-go-upgrade)
+- [8. Setting a PGO profile once and letting it rot](#8-setting-a-pgo-profile-once-and-letting-it-rot)
+- [9. Treating a microbenchmark/CI-green as proof the production SLO is met](#9-treating-a-microbenchmarkci-green-as-proof-the-production-slo-is-met)
+- [10. Performance lives in one engineer's head](#10-performance-lives-in-one-engineers-head)
+
 
 Process anti-patterns in how teams *place* and *sustain* Go performance work — the failures of
 timing, budgeting, and team practice that surround the measure-first loop rather than living inside

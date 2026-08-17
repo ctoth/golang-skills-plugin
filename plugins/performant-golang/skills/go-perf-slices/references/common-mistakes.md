@@ -1,4 +1,17 @@
 # go-perf-slices — Common Mistakes
+## Contents
+
+- [1. Appending in a loop with no preallocation](#1-appending-in-a-loop-with-no-preallocation)
+- [2. make(\[\]T, n) then append — double the data](#2-maket-n-then-append-double-the-data)
+- [3. Re-make-ing a scratch buffer each iteration](#3-re-make-ing-a-scratch-buffer-each-iteration)
+- [4. Asserting "slices grow 2×" at all sizes](#4-asserting-slices-grow-2-at-all-sizes)
+- [5. Growing an existing slice in a loop instead of slices.Grow once](#5-growing-an-existing-slice-in-a-loop-instead-of-slicesgrow-once)
+- [6. Using append where copy into a sized destination fits](#6-using-append-where-copy-into-a-sized-destination-fits)
+- [7. A \[\]T for a large slice that only needs values](#7-a-t-for-a-large-slice-that-only-needs-values)
+- [8. Returning a tiny sub-slice that pins a huge backing array](#8-returning-a-tiny-sub-slice-that-pins-a-huge-backing-array)
+- [9. Not capping capacity before handing a slice to an appender](#9-not-capping-capacity-before-handing-a-slice-to-an-appender)
+- [10. container/list for a hot queue/stack](#10-containerlist-for-a-hot-queuestack)
+
 
 Slice **performance** anti-patterns LLMs reproduce. Correctness bugs (aliasing, the
 conditional-`append` mutation, nil-vs-empty) live in the sibling `go-slices-and-maps`;

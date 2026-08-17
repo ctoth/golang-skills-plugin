@@ -1,4 +1,16 @@
 # Common Worker-Pool & Throughput Mistakes
+## Contents
+
+- [1. Unbounded goroutine-per-item fan-out](#1-unbounded-goroutine-per-item-fan-out)
+- [2. An unconfigured errgroup mistaken for bounded](#2-an-unconfigured-errgroup-mistaken-for-bounded)
+- [3. Sizing a CPU-bound pool far above GOMAXPROCS](#3-sizing-a-cpu-bound-pool-far-above-gomaxprocs)
+- [4. Sizing an I/O-bound pool at GOMAXPROCS](#4-sizing-an-io-bound-pool-at-gomaxprocs)
+- [5. One channel op per item on a hot path](#5-one-channel-op-per-item-on-a-hot-path)
+- [6. Unbuffered-channel handoff ping-pong in a throughput pipeline](#6-unbuffered-channel-handoff-ping-pong-in-a-throughput-pipeline)
+- [7. Unbounded queue — losing backpressure](#7-unbounded-queue-losing-backpressure)
+- [8. Acquire without a deferred Release](#8-acquire-without-a-deferred-release)
+- [9. Ignoring cancellation on the blocking acquire/send](#9-ignoring-cancellation-on-the-blocking-acquiresend)
+
 
 Throughput anti-patterns in LLM-generated Go concurrency — the failures that show up when code that is
 *correct* (no leaks, no races) is still slow or unstable under load: no ceiling on fan-out, a pool

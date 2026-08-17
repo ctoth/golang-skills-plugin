@@ -1,4 +1,15 @@
 # Common Contention & Sharding Mistakes
+## Contents
+
+- [1. One global mutex over a hot map under write-heavy load](#1-one-global-mutex-over-a-hot-map-under-write-heavy-load)
+- [2. Assuming sync.Map is the fast general concurrent map](#2-assuming-syncmap-is-the-fast-general-concurrent-map)
+- [3. Sharding on a weak hash, recreating one hot shard](#3-sharding-on-a-weak-hash-recreating-one-hot-shard)
+- [4. Unpadded shards that false-share a cache line](#4-unpadded-shards-that-false-share-a-cache-line)
+- [5. One global atomic counter hammered by every core](#5-one-global-atomic-counter-hammered-by-every-core)
+- [6. Acquiring the lock once per item instead of per batch](#6-acquiring-the-lock-once-per-item-instead-of-per-batch)
+- [7. Letting a stampede duplicate the same expensive call](#7-letting-a-stampede-duplicate-the-same-expensive-call)
+- [8. Sharding without measuring whether the lock was the bottleneck](#8-sharding-without-measuring-whether-the-lock-was-the-bottleneck)
+
 
 Lock-contention anti-patterns in LLM-generated Go — the failures that cap throughput on a shared data
 structure: one hot lock left unsharded, `sync.Map` reached for by reflex, a weak hash that recreates a

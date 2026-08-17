@@ -1,4 +1,17 @@
 # Common Go Tooling & CI Mistakes
+## Contents
+
+- [1. No gofmt (or go vet) check in CI](#1-no-gofmt-or-go-vet-check-in-ci)
+- [2. Hand-formatting instead of letting gofmt decide](#2-hand-formatting-instead-of-letting-gofmt-decide)
+- [3. golangci-lint with enable-all / default: all](#3-golangci-lint-with-enable-all-default-all)
+- [4. Treating staticcheck warnings as noise to silence with //nolint everywhere](#4-treating-staticcheck-warnings-as-noise-to-silence-with-nolint-everywhere)
+- [5. Ignoring govulncheck](#5-ignoring-govulncheck)
+- [6. Not running -race in CI](#6-not-running--race-in-ci)
+- [7. Old // +build tags instead of //go:build](#7-old-build-tags-instead-of-gobuild)
+- [8. Stale or uncommitted go generate output](#8-stale-or-uncommitted-go-generate-output)
+- [9. Relying on go fix to modernize, but past what the go directive allows](#9-relying-on-go-fix-to-modernize-but-past-what-the-go-directive-allows)
+- [10. Skipping the explicit linters because "go test already vets"](#10-skipping-the-explicit-linters-because-go-test-already-vets)
+
 
 Anti-patterns in how LLM-generated Go projects wire (or fail to wire) the detection layer, each with
 wrong/right commands or config and a primary-source citation. The policy root

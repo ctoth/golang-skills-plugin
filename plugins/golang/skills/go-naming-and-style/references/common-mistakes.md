@@ -1,4 +1,17 @@
 # Common Naming and Doc-Comment Mistakes
+## Contents
+
+- [1. Half-cased initialism (Url, Id, Http)](#1-half-cased-initialism-url-id-http)
+- [2. Get prefix on a getter](#2-get-prefix-on-a-getter)
+- [3. Underscores / SCREAMINGCASE in identifiers](#3-underscores-screamingcase-in-identifiers)
+- [4. this / self / inconsistent receiver names](#4-this-self-inconsistent-receiver-names)
+- [5. Stutter — the package name repeated in the identifier](#5-stutter-the-package-name-repeated-in-the-identifier)
+- [6. util / common / helpers grab-bag package](#6-util-common-helpers-grab-bag-package)
+- [7. Over-long name for a tiny scope (or too-short for a wide one)](#7-over-long-name-for-a-tiny-scope-or-too-short-for-a-wide-one)
+- [8. Missing doc comment on an exported name](#8-missing-doc-comment-on-an-exported-name)
+- [9. Doc comment that doesn't begin with the name (or echoes the code)](#9-doc-comment-that-doesnt-begin-with-the-name-or-echoes-the-code)
+- [10. Breaking-change removal instead of Deprecated:; or a missing package comment](#10-breaking-change-removal-instead-of-deprecated-or-a-missing-package-comment)
+
 
 Anti-patterns in LLM-generated Go naming and documentation, each with wrong/right code and a primary-source citation. Mistakes 1–7 are naming errors; mistakes 8–10 are doc-comment errors. The policy root is `go-idiomatic-discipline`; structural package decomposition is owned by `go-project-layout`.
 

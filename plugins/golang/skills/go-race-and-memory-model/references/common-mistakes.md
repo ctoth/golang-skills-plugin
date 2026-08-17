@@ -1,4 +1,17 @@
 # Common Go Data-Race & Memory-Model Mistakes
+## Contents
+
+- [1. Concurrent map write — a fatal crash, not a stale read](#1-concurrent-map-write-a-fatal-crash-not-a-stale-read)
+- [2. time.Sleep used as synchronization](#2-timesleep-used-as-synchronization)
+- [3. Unprotected shared counter (c.n++ from many goroutines)](#3-unprotected-shared-counter-cn-from-many-goroutines)
+- [4. Reading a flag written by another goroutine without atomics](#4-reading-a-flag-written-by-another-goroutine-without-atomics)
+- [5. "It passed once, so it's fine"](#5-it-passed-once-so-its-fine)
+- [6. Not running -race in CI](#6-not-running--race-in-ci)
+- [7. Appending to a shared slice from multiple goroutines](#7-appending-to-a-shared-slice-from-multiple-goroutines)
+- [8. Double-checked locking without atomics](#8-double-checked-locking-without-atomics)
+- [9. Capturing a loop/shared variable by reference in a goroutine](#9-capturing-a-loopshared-variable-by-reference-in-a-goroutine)
+- [10. Flaky concurrency test "fixed" by sleeping instead of synctest](#10-flaky-concurrency-test-fixed-by-sleeping-instead-of-synctest)
+
 
 False-confidence patterns in LLM-generated concurrent Go, each with wrong/right code and a
 primary-source citation. The policy root (`go-idiomatic-discipline`) bans fighting the language; this

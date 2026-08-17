@@ -1,4 +1,15 @@
 # False Sharing — Common LLM Mistakes
+## Contents
+
+- [1. Packing per-core counters adjacently](#1-packing-per-core-counters-adjacently)
+- [2. Blaming the algorithm when a parallel structure won't scale](#2-blaming-the-algorithm-when-a-parallel-structure-wont-scale)
+- [3. Not knowing cpu.CacheLinePad exists — hand-rolling fragile padding](#3-not-knowing-cpucachelinepad-exists-hand-rolling-fragile-padding)
+- [4. Hardcoding 64 — under-padding arm64](#4-hardcoding-64-under-padding-arm64)
+- [5. Padding read-only / read-mostly data](#5-padding-read-only-read-mostly-data)
+- [6. Over-padding every struct by reflex](#6-over-padding-every-struct-by-reflex)
+- [7. "Fixing" false sharing with a single-goroutine benchmark](#7-fixing-false-sharing-with-a-single-goroutine-benchmark)
+- [8. Padding when the right fix is reordering (struct-layout, not false-sharing)](#8-padding-when-the-right-fix-is-reordering-struct-layout-not-false-sharing)
+
 
 Wrong/right pairs for false sharing in Go. Every fix is gated on a profile (`go-perf-methodology`); padding without measurement is itself a mistake. Cache-line facts are cited to the Go tree (`src/internal/cpu/cpu_*.go`, `src/sync/pool.go`, `src/runtime/*`).
 

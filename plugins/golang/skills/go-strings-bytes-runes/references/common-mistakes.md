@@ -1,4 +1,17 @@
 # Common Go Strings / Bytes / Runes Mistakes
+## Contents
+
+- [1. += in a loop instead of strings.Builder](#1-in-a-loop-instead-of-stringsbuilder)
+- [2. string(someInt) expecting the digits](#2-stringsomeint-expecting-the-digits)
+- [3. Indexing a string expecting a character](#3-indexing-a-string-expecting-a-character)
+- [4. len(s) as a character count for Unicode](#4-lens-as-a-character-count-for-unicode)
+- [5. Iterating bytes when you meant runes](#5-iterating-bytes-when-you-meant-runes)
+- [6. fmt.Sprintf("%d", n) on a hot path instead of strconv.Itoa](#6-fmtsprintfd-n-on-a-hot-path-instead-of-strconvitoa)
+- [7. Needless \[\]byte(s) / string(b) round-trips](#7-needless-bytes-stringb-round-trips)
+- [8. Mutating a string by assignment](#8-mutating-a-string-by-assignment)
+- [9. Copying a non-zero strings.Builder](#9-copying-a-non-zero-stringsbuilder)
+- [10. strings.Split(s, " ") where Fields was meant; manual index instead of Cut](#10-stringssplits-where-fields-was-meant-manual-index-instead-of-cut)
+
 
 Anti-patterns in LLM-generated Go text handling, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) says "prefer the most standard tools"; this

@@ -1,4 +1,17 @@
 # Common Compiler-Intrinsics & Microarchitecture Mistakes
+## Contents
+
+- [1. Hand-rolling popcount instead of bits.OnesCount](#1-hand-rolling-popcount-instead-of-bitsonescount)
+- [2. Hand-rolling a rotate with shifts (and getting the edge cases wrong)](#2-hand-rolling-a-rotate-with-shifts-and-getting-the-edge-cases-wrong)
+- [3. Computing ⌊log2⌋ or "highest set bit" with a loop instead of bits.Len](#3-computing-log2-or-highest-set-bit-with-a-loop-instead-of-bitslen)
+- [4. Splitting a 128-bit product by hand instead of bits.Mul64](#4-splitting-a-128-bit-product-by-hand-instead-of-bitsmul64)
+- [5. Assuming GOAMD64=v1 (the default) emits a bare POPCNT](#5-assuming-goamd64v1-the-default-emits-a-bare-popcnt)
+- [6. Setting GOAMD64=v3/v4 for binaries that run on unknown CPUs](#6-setting-goamd64v3v4-for-binaries-that-run-on-unknown-cpus)
+- [7. Reasoning about call overhead with a pre-1.17 stack-ABI model](#7-reasoning-about-call-overhead-with-a-pre-117-stack-abi-model)
+- [8. Benchmarking atomics under -race](#8-benchmarking-atomics-under--race)
+- [9. Keeping a hot call interface-typed when the concrete type is knowable](#9-keeping-a-hot-call-interface-typed-when-the-concrete-type-is-knowable)
+- [10. Writing assembly where an intrinsic already exists](#10-writing-assembly-where-an-intrinsic-already-exists)
+
 
 Anti-patterns in LLM-generated Go around compiler intrinsics and microarchitecture targeting — the
 recurring failures where a model hand-rolls work the compiler already lowers to one instruction,

@@ -1,4 +1,16 @@
 # Common GC-Tuning Mistakes
+## Contents
+
+- [1. Tuning a knob before lowering the allocation rate](#1-tuning-a-knob-before-lowering-the-allocation-rate)
+- [2. Confusing GOGC (relative ratio) with GOMEMLIMIT (absolute cap)](#2-confusing-gogc-relative-ratio-with-gomemlimit-absolute-cap)
+- [3. Setting a GOMEMLIMIT the process can't honor (thrashing)](#3-setting-a-gomemlimit-the-process-cant-honor-thrashing)
+- [4. GOGC=off with no memory limit on an unbounded-heap service](#4-gogcoff-with-no-memory-limit-on-an-unbounded-heap-service)
+- [5. Adding a memory ballast in 2026](#5-adding-a-memory-ballast-in-2026)
+- [6. Misreading GODEBUG=gctrace output / using ReadMemStats to monitor](#6-misreading-godebuggctrace-output-using-readmemstats-to-monitor)
+- [7. Ignoring mark-assist time as the high-allocation-rate tell](#7-ignoring-mark-assist-time-as-the-high-allocation-rate-tell)
+- [8. Reading a GC delta across a 1.25→1.26 upgrade without re-baselining](#8-reading-a-gc-delta-across-a-125126-upgrade-without-re-baselining)
+- [9. Calling runtime.GC() on a hot path to "control" collection](#9-calling-runtimegc-on-a-hot-path-to-control-collection)
+
 
 GC-tuning anti-patterns in LLM-generated Go — reaching for a knob before measuring, confusing the two
 knobs, configuring an unhonorable limit, and carrying obsolete tricks forward. Each has a wrong/right

@@ -1,4 +1,15 @@
 # Common `sync.Pool` Performance Mistakes
+## Contents
+
+- [1. Pooling a non-pointer value, so every Put allocates](#1-pooling-a-non-pointer-value-so-every-put-allocates)
+- [2. Putting an over-grown buffer back, pinning its capacity](#2-putting-an-over-grown-buffer-back-pinning-its-capacity)
+- [3. Not resetting a pooled item before reuse](#3-not-resetting-a-pooled-item-before-reuse)
+- [4. Pooling something that owns a resource or needs cleanup](#4-pooling-something-that-owns-a-resource-or-needs-cleanup)
+- [5. Assuming pooled items persist across GCs](#5-assuming-pooled-items-persist-across-gcs)
+- [6. Adding a Pool on a low-churn path "to be safe"](#6-adding-a-pool-on-a-low-churn-path-to-be-safe)
+- [7. Hand-padding the Pool against false sharing](#7-hand-padding-the-pool-against-false-sharing)
+- [8. Claiming the pool helped without -benchmem / benchstat](#8-claiming-the-pool-helped-without--benchmem-benchstat)
+
 
 `sync.Pool` anti-patterns in LLM-generated Go — the ways pooling fails to relieve GC pressure, or
 actively makes memory worse. Each has a wrong/right contrast and a primary-source citation. The skill

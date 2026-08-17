@@ -2,7 +2,6 @@
 name: go-tooling-and-static-analysis
 description: Guides the Go detection layer — the CI gate that catches the rules the authoring skills teach. gofmt/gofumpt for canonical formatting; go vet for built-in correctness analyzers (printf, copylocks, lostcancel, loopclosure, stringintconv, waitgroup); staticcheck for deeper bug/simplification/style checks; golangci-lint as the curated aggregator (do NOT enable-all); govulncheck for reachable known vulnerabilities; go test -race; //go:build constraints; go generate; and the Go 1.26 go fix modernizers. Auto-invokes when setting up CI/linting, configuring golangci-lint/.golangci.yml, running go vet/staticcheck/govulncheck/gofmt, build tags, go generate, or on "add linting" / "why is CI failing on format" / "how do I catch this class of bug". A discarded error or a copied lock is found by the toolchain, not by reading one file.
 allowed-tools: Read, Glob, Grep
-compatibility: "Claude Code, Codex CLI, Gemini CLI"
 ---
 
 # Go Tooling and Static Analysis
@@ -190,12 +189,12 @@ This skill is the **detection hub**; every authoring skill links *to* it for "ho
 
 High-frequency tooling/CI anti-patterns in LLM-generated Go, each with wrong/right commands or config and citations:
 
-`${CLAUDE_SKILL_DIR}/references/common-mistakes.md`
+[references/common-mistakes.md](references/common-mistakes.md)
 
 The recommended CI pipeline (commands in order) and a curated starting `.golangci.yml`, each line tied to what it catches:
 
-`${CLAUDE_SKILL_DIR}/references/ci-pipeline.md`
+[references/ci-pipeline.md](references/ci-pipeline.md)
 
 Source provenance for every claim in this skill:
 
-`${CLAUDE_SKILL_DIR}/references/sources.yaml`
+[references/sources.yaml](references/sources.yaml)

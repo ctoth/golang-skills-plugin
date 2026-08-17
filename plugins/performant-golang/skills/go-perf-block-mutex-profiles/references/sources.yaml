@@ -59,4 +59,4 @@ sources:
       - "mprof.go SetBlockProfileRate doc comment: 'sample an average of one blocking event per rate nanoseconds spent blocked'; rate==1 -> profile everything; rate<=0 -> disable"
       - "mprof.go SetMutexProfileFraction doc comment: 'On average 1/rate events are reported. The previous rate is returned.'; rate<0 returns current without change"
       - "pprof.go predefined-profile list includes goroutineleak (Go 1.26); writeGoroutineLeak runs leak-detection GC then filters the goroutine profile to leaked goroutines"
-    notes: "Read from the user's local clone at C:/Users/Q/src/go (tip, commit dated 2026-06-25, effectively 1.26 dev). goroutineleak is a 1.26 addition; cite as 'Go 1.26'."
+    notes: "Read from the user's local clone at the Go repository checkout (tip, commit dated 2026-06-25, effectively 1.26 dev). goroutineleak is a 1.26 addition; cite as 'Go 1.26'."

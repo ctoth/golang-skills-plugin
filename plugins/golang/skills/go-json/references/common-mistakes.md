@@ -1,4 +1,17 @@
 # Common Go JSON Mistakes
+## Contents
+
+- [1. Unexported field expected to marshal](#1-unexported-field-expected-to-marshal)
+- [2. omitempty on a time.Time / struct, expecting it to drop](#2-omitempty-on-a-timetime-struct-expecting-it-to-drop)
+- [3. Decoding into interface{} and losing integer precision to float64](#3-decoding-into-interface-and-losing-integer-precision-to-float64)
+- [4. Ignoring the Unmarshal error](#4-ignoring-the-unmarshal-error)
+- [5. Slurping a stream into \[\]byte instead of using Decoder](#5-slurping-a-stream-into-byte-instead-of-using-decoder)
+- [6. Not rejecting unknown fields when strictness matters](#6-not-rejecting-unknown-fields-when-strictness-matters)
+- [7. Mismatched / typo'd tag name](#7-mismatched-typod-tag-name)
+- [8. null where the client expects \[\] — nil vs empty slice](#8-null-where-the-client-expects-nil-vs-empty-slice)
+- [9. Assuming output field order or whitespace is stable](#9-assuming-output-field-order-or-whitespace-is-stable)
+- [10. Reaching for encoding/json/v2 in production](#10-reaching-for-encodingjsonv2-in-production)
+
 
 Anti-patterns in LLM-generated Go `encoding/json`, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans the swallowed error; this file holds the

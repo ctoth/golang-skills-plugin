@@ -1,4 +1,16 @@
 # go-perf-inlining: common mistakes
+## Contents
+
+- [1. Claiming "inlined" with no evidence](#1-claiming-inlined-with-no-evidence)
+- [2. "It's small, so it inlines" — ignoring the call tax](#2-its-small-so-it-inlines-ignoring-the-call-tax)
+- [3. Treating defer as a pre-1.14-only inlining problem](#3-treating-defer-as-a-pre-114-only-inlining-problem)
+- [4. Putting recover / go in a hot leaf you need inlined](#4-putting-recover-go-in-a-hot-leaf-you-need-inlined)
+- [5. Reaching for //go:noinline expecting a speedup](#5-reaching-for-gonoinline-expecting-a-speedup)
+- [6. Splitting a function "to force inlining" and never re-checking](#6-splitting-a-function-to-force-inlining-and-never-re-checking)
+- [7. Expecting interface calls to inline](#7-expecting-interface-calls-to-inline)
+- [8. Optimizing inlining on a cold path](#8-optimizing-inlining-on-a-cold-path)
+- [9. Forgetting that the boosted budgets are special-case, not the norm](#9-forgetting-that-the-boosted-budgets-are-special-case-not-the-norm)
+
 
 Wrong/right pairs for Go inlining. Every claim is cited; sources in
 `sources.yaml`. Verify on the Go tree you ship against — the constants below

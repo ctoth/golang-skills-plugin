@@ -1,4 +1,17 @@
 # Common Go Error-Handling Mistakes
+## Contents
+
+- [1. String-matching the error text instead of errors.Is](#1-string-matching-the-error-text-instead-of-errorsis)
+- [2. %v where you needed %w — losing the chain](#2-v-where-you-needed-w-losing-the-chain)
+- [3. Wrapping that leaks an internal type into your API](#3-wrapping-that-leaks-an-internal-type-into-your-api)
+- [4. Capitalized or punctuated error message](#4-capitalized-or-punctuated-error-message)
+- [5. "failed to" decoration chains](#5-failed-to-decoration-chains)
+- [6. Log-and-return: handling the same error twice](#6-log-and-return-handling-the-same-error-twice)
+- [7. Discarding an error with  (or ignoring a Close error)](#7-discarding-an-error-with-or-ignoring-a-close-error)
+- [8. errors.As with a non-pointer (or wrong) target](#8-errorsas-with-a-non-pointer-or-wrong-target)
+- [9. Comparing wrapped errors with ==](#9-comparing-wrapped-errors-with)
+- [10. Sentinel proliferation — exporting errors nobody branches on](#10-sentinel-proliferation-exporting-errors-nobody-branches-on)
+
 
 Anti-patterns in LLM-generated Go error handling, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans the swallowed error; this file holds the

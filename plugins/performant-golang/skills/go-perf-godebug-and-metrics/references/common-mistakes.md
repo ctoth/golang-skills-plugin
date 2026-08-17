@@ -1,4 +1,16 @@
 # Common GODEBUG & runtime/metrics Mistakes
+## Contents
+
+- [1. Polling runtime.ReadMemStats on a timer](#1-polling-runtimereadmemstats-on-a-timer)
+- [2. Hardcoding the deprecated /gc/pauses:seconds](#2-hardcoding-the-deprecated-gcpausesseconds)
+- [3. Hardcoding metric names instead of discovering with All()](#3-hardcoding-metric-names-instead-of-discovering-with-all)
+- [4. Mishandling a histogram metric as a scalar](#4-mishandling-a-histogram-metric-as-a-scalar)
+- [5. Computing allocation rate from a single read](#5-computing-allocation-rate-from-a-single-read)
+- [6. Reaching for allocfreetrace to find allocations](#6-reaching-for-allocfreetrace-to-find-allocations)
+- [7. Typo'd or wrong-layer GODEBUG setting](#7-typod-or-wrong-layer-godebug-setting)
+- [8. Confusing a GODEBUG compatibility toggle with a trace knob](#8-confusing-a-godebug-compatibility-toggle-with-a-trace-knob)
+- [9. Re-implementing memstats/Go metrics instead of expvar/the Go collector](#9-re-implementing-memstatsgo-metrics-instead-of-expvarthe-go-collector)
+
 
 Anti-patterns in LLM-generated Go runtime-observability code — reading the wrong stat with the wrong
 tool, polling a stop-the-world API, hardcoding a deprecated metric, or mangling a GODEBUG setting.

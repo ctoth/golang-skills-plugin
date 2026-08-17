@@ -1,4 +1,17 @@
 # Common Performance Mistakes
+## Contents
+
+- [1. Optimizing without a profile — guessing the hot spot](#1-optimizing-without-a-profile-guessing-the-hot-spot)
+- [2. Trading clarity for unmeasured speed](#2-trading-clarity-for-unmeasured-speed)
+- [3. Eyeballing one benchmark run instead of using benchstat](#3-eyeballing-one-benchmark-run-instead-of-using-benchstat)
+- [4. Not preallocating a slice of known size](#4-not-preallocating-a-slice-of-known-size)
+- [5. Returning a pointer that forces a needless heap escape](#5-returning-a-pointer-that-forces-a-needless-heap-escape)
+- [6. \[\]byte↔string conversion inside a hot loop](#6-bytestring-conversion-inside-a-hot-loop)
+- [7. Claiming "no allocations" without -benchmem / b.ReportAllocs()](#7-claiming-no-allocations-without--benchmem-breportallocs)
+- [8. Not profiling a slow server — guessing instead of net/http/pprof](#8-not-profiling-a-slow-server-guessing-instead-of-nethttppprof)
+- [9. interface{}/any boxing in a hot loop](#9-interfaceany-boxing-in-a-hot-loop)
+- [10. Tuning the GC before measuring that GC is the bottleneck](#10-tuning-the-gc-before-measuring-that-gc-is-the-bottleneck)
+
 
 Anti-patterns in LLM-generated Go performance work, each with wrong/right code and a primary-source
 citation. The skill (`go-performance`) owns the measure-first discipline; this file holds the depth

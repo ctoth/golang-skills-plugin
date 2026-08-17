@@ -1,4 +1,16 @@
 # Common Idiomatic-Go Mistakes
+## Contents
+
+- [1. Discarding an error with ](#1-discarding-an-error-with)
+- [2. panic for an ordinary, recoverable failure](#2-panic-for-an-ordinary-recoverable-failure)
+- [3. Deep nesting instead of line-of-sight early return](#3-deep-nesting-instead-of-line-of-sight-early-return)
+- [4. Get-prefixed getters and getter/setter classes](#4-get-prefixed-getters-and-gettersetter-classes)
+- [5. Mutable package-level globals as configuration](#5-mutable-package-level-globals-as-configuration)
+- [6. An interface for every struct, defined on the producer side (axis 2)](#6-an-interface-for-every-struct-defined-on-the-producer-side-axis-2)
+- [7. Premature generics where an interface or concrete type fits (axis 2)](#7-premature-generics-where-an-interface-or-concrete-type-fits-axis-2)
+- [8. A constructor that only zeroes (axis 2)](#8-a-constructor-that-only-zeroes-axis-2)
+- [9. Framework scaffolding for a small program (axis 2)](#9-framework-scaffolding-for-a-small-program-axis-2)
+
 
 Anti-patterns in LLM-generated Go, each with wrong/right code and a primary-source citation. Mistakes 1–5 are axis-1 (too sloppy — fighting Go). Mistakes 6–9 are axis-2 (too clever — over-abstracted). Each rule is stated by the policy root; the owning skill (named per item) holds the depth.
 

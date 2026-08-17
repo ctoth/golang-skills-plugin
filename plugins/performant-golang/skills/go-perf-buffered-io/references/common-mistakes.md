@@ -1,4 +1,17 @@
 # Buffered I/O — Common LLM Mistakes
+## Contents
+
+- [1. Unbuffered small writes — one syscall per call](#1-unbuffered-small-writes-one-syscall-per-call)
+- [2. Forgetting Flush — silent data loss](#2-forgetting-flush-silent-data-loss)
+- [3. Ignoring the Flush error (errors are deferred)](#3-ignoring-the-flush-error-errors-are-deferred)
+- [4. bufio.Scanner token over 64 KB — silently truncated read](#4-bufioscanner-token-over-64-kb-silently-truncated-read)
+- [5. Retaining Scanner.Bytes() past the next Scan](#5-retaining-scannerbytes-past-the-next-scan)
+- [6. Zero-length buffer to io.CopyBuffer — panic](#6-zero-length-buffer-to-iocopybuffer-panic)
+- [7. Hand-rolled copy loop instead of io.Copy's fast path](#7-hand-rolled-copy-loop-instead-of-iocopys-fast-path)
+- [8. Wrapping a file in bufio only to feed io.Copy — disables sendfile](#8-wrapping-a-file-in-bufio-only-to-feed-iocopy-disables-sendfile)
+- [9. os.ReadFile / io.ReadAll on huge or unbounded input](#9-osreadfile-ioreadall-on-huge-or-unbounded-input)
+- [10. Default 4 KiB buffer for bulk streaming](#10-default-4-kib-buffer-for-bulk-streaming)
+
 
 Each entry: the wrong pattern LLMs emit, the corrected version, and the primary-source citation. All Go is `gofmt`-clean on Go 1.25 / 1.26.
 

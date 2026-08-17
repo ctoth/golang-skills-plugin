@@ -1,4 +1,16 @@
 # PGO — Common Mistakes (LLM-generated Go)
+## Contents
+
+- [1. Profiling a microbenchmark instead of production](#1-profiling-a-microbenchmark-instead-of-production)
+- [2. Not committing default.pgo (or .gitignoring it)](#2-not-committing-defaultpgo-or-gitignoring-it)
+- [3. Wrong filename or wrong directory](#3-wrong-filename-or-wrong-directory)
+- [4. Feeding a heap/block/mutex profile to PGO](#4-feeding-a-heapblockmutex-profile-to-pgo)
+- [5. Believing PGO only does inlining](#5-believing-pgo-only-does-inlining)
+- [6. Expecting a large win](#6-expecting-a-large-win)
+- [7. Setting the profile once and never refreshing it](#7-setting-the-profile-once-and-never-refreshing-it)
+- [8. Fearing a feedback loop from profiling a PGO-built binary](#8-fearing-a-feedback-loop-from-profiling-a-pgo-built-binary)
+- [9. Claiming a PGO speedup without measuring it](#9-claiming-a-pgo-speedup-without-measuring-it)
+
 
 Each entry is a wrong/right contrast with a primary-source citation. Scope: the
 PGO workflow — collecting, naming, committing, refreshing, and reasoning about

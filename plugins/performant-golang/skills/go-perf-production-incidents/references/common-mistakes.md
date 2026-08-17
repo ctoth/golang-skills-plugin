@@ -1,4 +1,17 @@
 # Production-incident anti-patterns in LLM-generated Go on-call work
+## Contents
+
+- [1. Restarting the pod before capturing any evidence](#1-restarting-the-pod-before-capturing-any-evidence)
+- [2. "Just bump the memory limit" on an OOMKill without finding the leak](#2-just-bump-the-memory-limit-on-an-oomkill-without-finding-the-leak)
+- [3. Running with no GOMEMLIMIT in a fixed-memory container](#3-running-with-no-gomemlimit-in-a-fixed-memory-container)
+- [4. Setting a GOMEMLIMIT you can't honor — trading an OOM for a death-spiral](#4-setting-a-gomemlimit-you-cant-honor-trading-an-oom-for-a-death-spiral)
+- [5. Reaching for a CPU profile to explain a p99 latency cliff](#5-reaching-for-a-cpu-profile-to-explain-a-p99-latency-cliff)
+- [6. Trying to enable the tracer only after the spike happens](#6-trying-to-enable-the-tracer-only-after-the-spike-happens)
+- [7. A goroutine leak misdiagnosed as a memory leak — patched with a bigger limit](#7-a-goroutine-leak-misdiagnosed-as-a-memory-leak-patched-with-a-bigger-limit)
+- [8. Exposing /debug/pprof/ on the public, user-facing port](#8-exposing-debugpprof-on-the-public-user-facing-port)
+- [9. Taking a CPU profile and a memory profile at the same time on the sick box](#9-taking-a-cpu-profile-and-a-memory-profile-at-the-same-time-on-the-sick-box)
+- [10. Jumping straight to a root-cause theory instead of stabilizing first](#10-jumping-straight-to-a-root-cause-theory-instead-of-stabilizing-first)
+
 
 Each entry is a thing models (and tired humans) do during a live Go performance
 incident, the corrected move, and the source that grounds it.

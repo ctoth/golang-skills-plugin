@@ -1,4 +1,14 @@
 # Go Version Feature Table (1.21 → 1.26)
+## Contents
+
+- [Go 1.21](#go-121)
+- [Go 1.22](#go-122)
+- [Go 1.23](#go-123)
+- [Go 1.24](#go-124)
+- [Go 1.25](#go-125)
+- [Go 1.26](#go-126)
+- [Quick "which version do I need" index](#quick-which-version-do-i-need-index)
+
 
 The consolidated reference behind `go-version-feature-map`: for each release, the feature, the OLD /
 stale pattern it replaces, the idiomatic MODERN form, and a primary-source release-note URL. Use it to

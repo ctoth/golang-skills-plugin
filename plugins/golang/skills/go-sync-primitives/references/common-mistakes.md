@@ -1,4 +1,17 @@
 # Common Go Sync-Primitive Mistakes
+## Contents
+
+- [1. Copying a struct that contains a Mutex (value receiver / by-value param)](#1-copying-a-struct-that-contains-a-mutex-value-receiver-by-value-param)
+- [2. Returning a struct-with-Mutex by value](#2-returning-a-struct-with-mutex-by-value)
+- [3. Lock() without defer Unlock() — losing the lock on an early return](#3-lock-without-defer-unlock-losing-the-lock-on-an-early-return)
+- [4. Embedding a Mutex in a struct — leaking Lock/Unlock into the API](#4-embedding-a-mutex-in-a-struct-leaking-lockunlock-into-the-api)
+- [5. RWMutex used for a write-heavy (or trivial) critical section](#5-rwmutex-used-for-a-write-heavy-or-trivial-critical-section)
+- [6. Mixing atomic and non-atomic access to the same word](#6-mixing-atomic-and-non-atomic-access-to-the-same-word)
+- [7. Using an atomic where the invariant spans more than one word](#7-using-an-atomic-where-the-invariant-spans-more-than-one-word)
+- [8. sync.Map reached for as a general concurrent map](#8-syncmap-reached-for-as-a-general-concurrent-map)
+- [9. sync.Pool item used without reset, or assumed to persist](#9-syncpool-item-used-without-reset-or-assumed-to-persist)
+- [10. sync.Once misused for per-key initialization](#10-synconce-misused-for-per-key-initialization)
+
 
 Anti-patterns in LLM-generated Go synchronization code, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans fighting the language; this file holds the

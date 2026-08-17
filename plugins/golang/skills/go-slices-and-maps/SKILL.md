@@ -2,7 +2,6 @@
 name: go-slices-and-maps
 description: Guides Go slice and map data operations and the slices/maps stdlib packages — a slice is a view (pointer, len, cap) over a backing array, so subslices alias and append conditionally mutates a caller's shared array (the #1 slice bug); use a 3-index slice or slices.Clone/Clip to break aliasing and bound memory; a nil map panics on write but reads fine; map iteration order is randomized by spec; prefer slices.Contains/Sort/Equal and maps.Clone/Keys over hand-rolled loops. Auto-invokes when writing or editing slice operations, append, slicing expressions, make([]T...), maps, map iteration, or on "why did this slice change", "why is map order different", or "why did writing to this map panic". The data layer under every Go program.
 allowed-tools: Read, Glob, Grep
-compatibility: "Claude Code, Codex CLI, Gemini CLI"
 ---
 
 # Go Slices and Maps
@@ -184,8 +183,8 @@ These are not edge cases; they are the default behavior of a view type and a pan
 
 High-frequency slice/map anti-patterns in LLM-generated Go, each with wrong/right code and citations:
 
-`${CLAUDE_SKILL_DIR}/references/common-mistakes.md`
+[references/common-mistakes.md](references/common-mistakes.md)
 
 Source provenance for every claim in this skill:
 
-`${CLAUDE_SKILL_DIR}/references/sources.yaml`
+[references/sources.yaml](references/sources.yaml)

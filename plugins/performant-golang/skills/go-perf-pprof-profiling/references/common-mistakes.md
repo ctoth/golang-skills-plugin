@@ -1,4 +1,17 @@
 # pprof — Common Mistakes (LLM-generated Go performance work)
+## Contents
+
+- [1. Debugging a memory leak with allocspace](#1-debugging-a-memory-leak-with-allocspace)
+- [2. Reading flat time when the cost is cumulative](#2-reading-flat-time-when-the-cost-is-cumulative)
+- [3. Profiling a microbenchmark that's too short to sample](#3-profiling-a-microbenchmark-thats-too-short-to-sample)
+- [4. Collecting CPU and memory profiles simultaneously](#4-collecting-cpu-and-memory-profiles-simultaneously)
+- [5. Exposing net/http/pprof on the public mux](#5-exposing-nethttppprof-on-the-public-mux)
+- [6. Expecting labels to show up in a heap profile](#6-expecting-labels-to-show-up-in-a-heap-profile)
+- [7. Confusing -diffbase with -base](#7-confusing--diffbase-with--base)
+- [8. Forgetting runtime.GC() before a manual heap profile](#8-forgetting-runtimegc-before-a-manual-heap-profile)
+- [9. Reaching for a CPU profile to explain latency or blocking](#9-reaching-for-a-cpu-profile-to-explain-latency-or-blocking)
+- [10. Treating the heap profile's byte counts as exact](#10-treating-the-heap-profiles-byte-counts-as-exact)
+
 
 Each item: the wrong reflex, the right move, and the primary source. Citations match `sources.yaml`.
 

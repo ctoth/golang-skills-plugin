@@ -1,4 +1,14 @@
 # Common Allocator-Internals Mistakes
+## Contents
+
+- [1. Treating allocs/op as the whole cost](#1-treating-allocsop-as-the-whole-cost)
+- [2. Trusting unsafe.Sizeof as the allocated size](#2-trusting-unsafesizeof-as-the-allocated-size)
+- [3. Adding a pointer field to a hot, long-lived struct](#3-adding-a-pointer-field-to-a-hot-long-lived-struct)
+- [4. Assuming small objects are tiny-packed regardless of contents](#4-assuming-small-objects-are-tiny-packed-regardless-of-contents)
+- [5. Believing "many small allocs" ≈ "one big alloc"](#5-believing-many-small-allocs-one-big-alloc)
+- [6. Reaching for GOGC/GOMEMLIMIT before cutting allocation rate](#6-reaching-for-gogcgomemlimit-before-cutting-allocation-rate)
+- [7. Forgetting that large objects bypass the per-P cache](#7-forgetting-that-large-objects-bypass-the-per-p-cache)
+
 
 Allocator anti-patterns in LLM-generated Go performance work — the failures that survive even after
 "removing allocations," because the model reasons in `allocs/op` instead of *size class × scannable

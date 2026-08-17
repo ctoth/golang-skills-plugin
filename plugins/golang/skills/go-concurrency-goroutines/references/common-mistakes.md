@@ -1,4 +1,17 @@
 # Common Go Goroutine-Lifetime Mistakes
+## Contents
+
+- [1. Leaked goroutine: an unbuffered send nobody will receive](#1-leaked-goroutine-an-unbuffered-send-nobody-will-receive)
+- [2. WaitGroup.Add inside the goroutine](#2-waitgroupadd-inside-the-goroutine)
+- [3. Spawning a goroutine inside a library](#3-spawning-a-goroutine-inside-a-library)
+- [4. Fire-and-forget: go doWork() with nothing waiting](#4-fire-and-forget-go-dowork-with-nothing-waiting)
+- [5. Ignoring errgroup's returned error](#5-ignoring-errgroups-returned-error)
+- [6. Not propagating cancellation: workers that ignore ctx.Done()](#6-not-propagating-cancellation-workers-that-ignore-ctxdone)
+- [7. Unbounded goroutine-per-item](#7-unbounded-goroutine-per-item)
+- [8. Pre-1.22 loop-variable capture (and assuming the bug in 1.22+)](#8-pre-122-loop-variable-capture-and-assuming-the-bug-in-122)
+- [9. A panic in a goroutine taking down the whole process](#9-a-panic-in-a-goroutine-taking-down-the-whole-process)
+- [10. Copying a WaitGroup (or passing it by value)](#10-copying-a-waitgroup-or-passing-it-by-value)
+
 
 Anti-patterns in LLM-generated Go concurrency, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans the leaked goroutine; this file holds the

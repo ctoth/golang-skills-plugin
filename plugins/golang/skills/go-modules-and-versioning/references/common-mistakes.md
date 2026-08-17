@@ -1,4 +1,17 @@
 # Common Go Module and Versioning Mistakes
+## Contents
+
+- [1. Importing a v2+ module without /v2](#1-importing-a-v2-module-without-v2)
+- [2. Not committing go.sum (or .gitignore-ing it)](#2-not-committing-gosum-or-gitignore-ing-it)
+- [3. Hand-editing go.mod/go.sum instead of using the tool](#3-hand-editing-gomodgosum-instead-of-using-the-tool)
+- [4. Shipping a replace directive to consumers](#4-shipping-a-replace-directive-to-consumers)
+- [5. Assuming go get fetches the latest of everything (MVS)](#5-assuming-go-get-fetches-the-latest-of-everything-mvs)
+- [6. Forgetting go mod tidy before committing](#6-forgetting-go-mod-tidy-before-committing)
+- [7. The tools.go blank-import hack instead of tool directives (1.24)](#7-the-toolsgo-blank-import-hack-instead-of-tool-directives-124)
+- [8. Committing go.work](#8-committing-gowork)
+- [9. Bumping the go directive without realizing it gates features and the floor](#9-bumping-the-go-directive-without-realizing-it-gates-features-and-the-floor)
+- [10. Using go get to install a command-line tool](#10-using-go-get-to-install-a-command-line-tool)
+
 
 Anti-patterns in LLM-generated Go module management, each with wrong/right code or commands and a
 primary-source citation. The policy root (`go-idiomatic-discipline`) bans fighting the toolchain;

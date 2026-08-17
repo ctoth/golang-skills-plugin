@@ -10,7 +10,6 @@ description: >-
   function inlined". Routes PGO to go-perf-pgo, escape to
   go-perf-escape-analysis.
 allowed-tools: Read, Glob, Grep
-compatibility: "Claude Code, Codex CLI, Gemini CLI"
 ---
 
 # Go performance: inlining
@@ -183,8 +182,8 @@ inline the *hot* path the profile proves, not every accessor.
 
 Inlining anti-patterns in LLM-generated Go, each with wrong/right contrast and citations:
 
-`${CLAUDE_SKILL_DIR}/references/common-mistakes.md`
+[references/common-mistakes.md](references/common-mistakes.md)
 
 Source provenance for every claim in this skill:
 
-`${CLAUDE_SKILL_DIR}/references/sources.yaml`
+[references/sources.yaml](references/sources.yaml)

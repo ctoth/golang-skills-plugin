@@ -1,8 +1,8 @@
 ---
 name: go-perf-slices
-description: Guides Go slice performance beyond correctness — the real growslice factors (2x while cap<256, then newcap += (newcap+768)>>2 ≈ 1.25x), preallocating via make([]T, 0, n) and slices.Grow to avoid repeated grow-and-copy, reusing buffers with b = b[:0], copy vs append, the GC-scan cost of []*T, slices.Clip, and a subslice pinning a huge backing array. Fires on "preallocate this slice", "why is append slow", "reduce slice allocations", "reuse this buffer". Routes aliasing to go-slices-and-maps, layout to go-perf-data-oriented-layout.
+description: >-
+  Guides Go slice performance beyond correctness — the real growslice factors (2x while cap less than 256, then newcap += (newcap+768) greater than greater than 2 ≈ 1.25x), preallocating via make([]T, 0, n) and slices.Grow to avoid repeated grow-and-copy, reusing buffers with b = b[:0], copy vs append, the GC-scan cost of []*T, slices.Clip, and a subslice pinning a huge backing array. Fires on "preallocate this slice", "why is append slow", "reduce slice allocations", "reuse this buffer". Routes aliasing to go-slices-and-maps, layout to go-perf-data-oriented-layout.
 allowed-tools: Read, Glob, Grep
-compatibility: "Claude Code, Codex CLI, Gemini CLI"
 ---
 
 # Go Performance: Slices
@@ -10,7 +10,7 @@ compatibility: "Claude Code, Codex CLI, Gemini CLI"
 > "If it has sufficient capacity, the destination is resliced to accommodate the new elements. If it does not, a new underlying array will be allocated."
 > — [builtin.append](https://pkg.go.dev/builtin#append)
 
-A slice is a `(ptr, len, cap)` view over a backing array. The **correctness** of that view — aliasing, the conditional `append` mutation, three-index slicing to break sharing, `Clone`/`Clip` for nil-vs-empty — is owned by **[`go-slices-and-maps`](../../../../golang-skills-plugin/plugins/golang/skills/go-slices-and-maps/SKILL.md)**; read it first if the question is "why did my caller's slice change?". This skill owns only the **throughput and allocation** layer: what `growslice` actually does, how to make it run *once* (or never) instead of N times, how to reuse capacity in a hot loop, and the GC cost of what you put *in* the slice.
+A slice is a `(ptr, len, cap)` view over a backing array. The **correctness** of that view — aliasing, the conditional `append` mutation, three-index slicing to break sharing, `Clone`/`Clip` for nil-vs-empty — is owned by **[`go-slices-and-maps`](../../../golang/skills/go-slices-and-maps/SKILL.md)**; read it first if the question is "why did my caller's slice change?". This skill owns only the **throughput and allocation** layer: what `growslice` actually does, how to make it run *once* (or never) instead of N times, how to reuse capacity in a hot loop, and the GC cost of what you put *in* the slice.
 
 All Go below builds clean under `gofmt`/`go vet` on Go 1.26.
 
@@ -140,7 +140,7 @@ The performance consequence: a large, long-lived `[]*Item` adds proportional GC 
 
 ## 6. `slices.Clip` and Accidental Backing-Array Retention
 
-Because re-slicing never copies, a *small* sub-slice can pin a *huge* backing array: the runtime keeps the whole array alive as long as any slice references it. This is a **memory** problem (the correctness/aliasing angle routes to **[`go-slices-and-maps`](../../../../golang-skills-plugin/plugins/golang/skills/go-slices-and-maps/SKILL.md)**); the perf angle is heap bloat and the GC work of keeping megabytes live to serve kilobytes.
+Because re-slicing never copies, a *small* sub-slice can pin a *huge* backing array: the runtime keeps the whole array alive as long as any slice references it. This is a **memory** problem (the correctness/aliasing angle routes to **[`go-slices-and-maps`](../../../golang/skills/go-slices-and-maps/SKILL.md)**); the perf angle is heap bloat and the GC work of keeping megabytes live to serve kilobytes.
 
 ```go
 // WRONG — returns 64 bytes but pins the entire multi-MB read buffer
@@ -169,7 +169,7 @@ func header(buf []byte) []byte { return slices.Clone(buf[:64]) }
 
 ## 8. Routing to Related Skills
 
-- **[`go-slices-and-maps`](../../../../golang-skills-plugin/plugins/golang/skills/go-slices-and-maps/SKILL.md)** — slice **correctness**: aliasing, the conditional-`append` mutation bug, three-index for *safety*, `Clone`/`Clip` for nil-vs-empty, "always store append's result."
+- **[`go-slices-and-maps`](../../../golang/skills/go-slices-and-maps/SKILL.md)** — slice **correctness**: aliasing, the conditional-`append` mutation bug, three-index for *safety*, `Clone`/`Clip` for nil-vs-empty, "always store append's result."
 - **[`go-perf-data-oriented-layout`](../go-perf-data-oriented-layout/SKILL.md)** — `[]T` vs `[]*T`, struct-of-arrays vs array-of-structs, intrusive structures, cache-friendly access.
 - **[`go-perf-bounds-check-elimination`](../go-perf-bounds-check-elimination/SKILL.md)** — making the indexing in a slice loop drop its per-iteration bounds checks.
 - **[`go-perf-allocator-internals`](../go-perf-allocator-internals/SKILL.md)** — size classes, scan vs no-scan spans, what one allocation truly costs.
@@ -182,8 +182,8 @@ func header(buf []byte) []byte { return slices.Clone(buf[:64]) }
 
 High-frequency slice **performance** anti-patterns in LLM-generated Go, each with wrong/right code and citations:
 
-`${CLAUDE_SKILL_DIR}/references/common-mistakes.md`
+[references/common-mistakes.md](references/common-mistakes.md)
 
 Source provenance for every claim in this skill:
 
-`${CLAUDE_SKILL_DIR}/references/sources.yaml`
+[references/sources.yaml](references/sources.yaml)

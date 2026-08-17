@@ -1,4 +1,10 @@
 # The Go Detection Pipeline
+## Contents
+
+- [1. The pipeline, in order (fast checks first)](#1-the-pipeline-in-order-fast-checks-first)
+- [2. A curated minimal .golangci.yml](#2-a-curated-minimal-golangciyml)
+- [3. Mapping: finding -> tool -> authoring skill](#3-mapping-finding---tool---authoring-skill)
+
 
 A concrete, ordered CI sequence and a curated starting `.golangci.yml`. Every line is tied to *what it
 catches* and *which authoring skill it enforces*, so the pipeline is the executable form of the rules the

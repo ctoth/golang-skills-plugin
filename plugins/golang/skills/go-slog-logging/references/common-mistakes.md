@@ -1,4 +1,17 @@
 # Common Go slog Logging Mistakes
+## Contents
+
+- [1. Odd number of key-value args → silent !BADKEY](#1-odd-number-of-key-value-args-silent-badkey)
+- [2. fmt.Println / log.Printf instead of structured logging](#2-fmtprintln-logprintf-instead-of-structured-logging)
+- [3. Log-and-return: handling the same error twice](#3-log-and-return-handling-the-same-error-twice)
+- [4. Logging secrets, tokens, or PII](#4-logging-secrets-tokens-or-pii)
+- [5. log.Fatal in a library — skipping every defer](#5-logfatal-in-a-library-skipping-every-defer)
+- [6. String-concatenated context instead of attrs](#6-string-concatenated-context-instead-of-attrs)
+- [7. No minimum level set — Debug spam or no control](#7-no-minimum-level-set-debug-spam-or-no-control)
+- [8. Reconfiguring the logger everywhere instead of at the edge](#8-reconfiguring-the-logger-everywhere-instead-of-at-the-edge)
+- [9. %v-ing an error into the message, losing its structure](#9-v-ing-an-error-into-the-message-losing-its-structure)
+- [10. Repeating a shared attr on every call instead of With](#10-repeating-a-shared-attr-on-every-call-instead-of-with)
+
 
 Anti-patterns in LLM-generated Go logging, each with wrong/right code and a primary-source citation.
 The policy root (`go-idiomatic-discipline`) owns "errors are values, never silently discarded" and "no

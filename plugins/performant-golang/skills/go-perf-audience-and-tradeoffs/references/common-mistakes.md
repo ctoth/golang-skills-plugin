@@ -1,4 +1,17 @@
 # Common Audience & Tradeoff Mistakes
+## Contents
+
+- [1. Library forces an allocation on every caller](#1-library-forces-an-allocation-on-every-caller)
+- [2. Library copies a \[\]byte into a string just to read it](#2-library-copies-a-byte-into-a-string-just-to-read-it)
+- [3. Library exposes unsafe in its public API](#3-library-exposes-unsafe-in-its-public-api)
+- [4. Library over-fits one caller's microbenchmark](#4-library-over-fits-one-callers-microbenchmark)
+- [5. App developer micro-optimizes a cold path](#5-app-developer-micro-optimizes-a-cold-path)
+- [6. No pprof labels, so the SRE can't slice the profile at 3am](#6-no-pprof-labels-so-the-sre-cant-slice-the-profile-at-3am)
+- [7. No GOMEMLIMIT, so the pod OOM-kills instead of GCing](#7-no-gomemlimit-so-the-pod-oom-kills-instead-of-gcing)
+- [8. A clever unsafe trick taxes every future reader for 3ns on a cold path](#8-a-clever-unsafe-trick-taxes-every-future-reader-for-3ns-on-a-cold-path)
+- [9. Library hides a per-call allocation it never documents](#9-library-hides-a-per-call-allocation-it-never-documents)
+- [10. "Make it faster" with no named audience](#10-make-it-faster-with-no-named-audience)
+
 
 The failures here are not "this code is slow." They are **audience errors**: a change that is right for
 one reader and wrong for another, made without naming who you are writing for. The library author and

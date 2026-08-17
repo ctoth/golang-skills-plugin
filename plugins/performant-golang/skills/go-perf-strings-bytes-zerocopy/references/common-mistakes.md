@@ -1,4 +1,16 @@
 # Common Zero-Copy String/Byte Mistakes
+## Contents
+
+- [1. Building a string with += in a loop (O(n²))](#1-building-a-string-with-in-a-loop-on²)
+- [2. fmt.Sprintf for a trivial number→string in a hot path](#2-fmtsprintf-for-a-trivial-numberstring-in-a-hot-path)
+- [3. Formatting into a fresh buffer instead of strconv.Append into a reused one](#3-formatting-into-a-fresh-buffer-instead-of-strconvappend-into-a-reused-one)
+- [4. Re-converting the same value inside a loop](#4-re-converting-the-same-value-inside-a-loop)
+- [5. Hoisting a conversion out of a compiler-elided special case](#5-hoisting-a-conversion-out-of-a-compiler-elided-special-case)
+- [6. unsafe.String/unsafe.Slice over a buffer that is then mutated](#6-unsafestringunsafeslice-over-a-buffer-that-is-then-mutated)
+- [7. unsafe.String(&b\[0\], len(b)) on a possibly-empty slice](#7-unsafestringb0-lenb-on-a-possibly-empty-slice)
+- [8. Reaching for the deprecated reflect.StringHeader pattern](#8-reaching-for-the-deprecated-reflectstringheader-pattern)
+- [9. Using bytes.Buffer to build a plain string](#9-using-bytesbuffer-to-build-a-plain-string)
+
 
 Allocation anti-patterns in LLM-generated Go string and `[]byte` code — the ones that quietly add
 allocations and copies to a hot path. Each has a wrong/right contrast and a primary-source citation.

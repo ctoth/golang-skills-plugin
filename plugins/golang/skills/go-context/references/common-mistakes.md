@@ -1,4 +1,17 @@
 # Common Go Context Mistakes
+## Contents
+
+- [1. Storing ctx in a struct field](#1-storing-ctx-in-a-struct-field)
+- [2. ctx is not the first parameter](#2-ctx-is-not-the-first-parameter)
+- [3. Forgetting defer cancel() — the leak go vet catches](#3-forgetting-defer-cancel-the-leak-go-vet-catches)
+- [4. Skipping cancel() on the timeout variants "because it expires anyway"](#4-skipping-cancel-on-the-timeout-variants-because-it-expires-anyway)
+- [5. context.WithValue for optional/required function parameters](#5-contextwithvalue-for-optionalrequired-function-parameters)
+- [6. A string (or other exported) key for WithValue — collisions](#6-a-string-or-other-exported-key-for-withvalue-collisions)
+- [7. Passing a nil Context](#7-passing-a-nil-context)
+- [8. Minting a fresh context.Background() deep in the call chain](#8-minting-a-fresh-contextbackground-deep-in-the-call-chain)
+- [9. Ignoring ctx.Done() in a long loop](#9-ignoring-ctxdone-in-a-long-loop)
+- [10. String-matching the cancellation error instead of errors.Is](#10-string-matching-the-cancellation-error-instead-of-errorsis)
+
 
 Anti-patterns in LLM-generated Go context handling, each with wrong/right code and a primary-source
 citation. The policy root (`go-idiomatic-discipline`) bans the goroutine you can't stop; this file
